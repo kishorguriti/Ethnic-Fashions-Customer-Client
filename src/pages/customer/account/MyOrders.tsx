@@ -1,3 +1,4 @@
+import { colorName } from "../../../utils/colorName";
 import React, { useEffect, useState } from "react";
 import {
   Card, Typography, Button, Empty, Skeleton, Drawer, Descriptions, Divider,
@@ -423,7 +424,7 @@ const MyOrders: React.FC = () => {
                 <div className="flex-grow-1">
                   <Text strong className="d-block" style={{ fontSize: 13 }}>{it.name}</Text>
                   <Text type="secondary" className="small">
-                    {it.size ? `Size: ${it.size} · ` : ""}Color: {it.color} · Qty: {it.quantity}
+                    {it.size ? `Size: ${it.size} · ` : ""}Color: {colorName(it.color)} · Qty: {it.quantity}
                   </Text>
                 </div>
                 <Text strong>₹{it.lineTotal.toLocaleString("en-IN")}</Text>
@@ -523,7 +524,7 @@ const MyOrders: React.FC = () => {
                   <div className="flex-grow-1">
                     <Text strong className="d-block" style={{ fontSize: 13 }}>{it.name}</Text>
                     <Text type="secondary" className="small">
-                      {it.size ? `Size: ${it.size} · ` : ""}Color: {it.color} · ₹{it.unitPrice.toLocaleString("en-IN")}
+                      {it.size ? `Size: ${it.size} · ` : ""}Color: {colorName(it.color)} · ₹{it.unitPrice.toLocaleString("en-IN")}
                     </Text>
                   </div>
                   <InputNumber

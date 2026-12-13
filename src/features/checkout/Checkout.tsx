@@ -1,3 +1,4 @@
+import { colorName } from "../../utils/colorName";
 import React, { useEffect, useState } from "react";
 import {
   Card, Steps, Typography, Button, Row, Col,
@@ -19,6 +20,7 @@ import DeliveryStep from "./DeliveryStep";
 import PaymentStep from "./PaymentStep";
 import ReviewStep from "./ReviewStep";
 import AddressStep from "./AddressStep";
+import { firstImageUrl } from "../../utils/media";
 
 const { Title, Text } = Typography;
 
@@ -269,7 +271,7 @@ const CheckoutPage: React.FC = () => {
                   <div key={item.variant._id} className="cart-preview-item d-flex gap-3 mb-3">
                     <div className="product-img-box" style={{ flexShrink: 0 }}>
                       <img
-                        src={item.variant.media[0]?.url}
+                        src={firstImageUrl(item.variant.media)}
                         alt={item.product.name}
                         style={{ width: 60, height: 72, objectFit: "cover", borderRadius: 8 }}
                       />
@@ -280,7 +282,7 @@ const CheckoutPage: React.FC = () => {
                       </Text>
                       <Text type="secondary" className="small d-block">
                         {item.variant.size ? `Size: ${item.variant.size} · ` : ""}
-                        Color: {item.variant.color}
+                        Color: {colorName(item.variant.color)}
                       </Text>
                       <Text type="secondary" className="small">Qty: {item.quantity}</Text>
                     </div>

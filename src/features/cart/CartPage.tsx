@@ -1,3 +1,4 @@
+import { colorName } from "../../utils/colorName";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -10,6 +11,7 @@ import { updateQty, removeFromCart, clearCart, setCoupon, clearCoupon } from "./
 import { validateCoupon } from "../../services/couponApi";
 import type { AppliedCoupon } from "../../types/coupon";
 import AvailableCoupons from "./AvailableCoupons";
+import { firstImageUrl } from "../../utils/media";
 
 const { Title, Text } = Typography;
 
@@ -120,7 +122,7 @@ const CartPage: React.FC = () => {
                 <Card key={pid} className="cart-item-card mb-3" bordered={false}>
                   <div className="d-flex align-items-start">
                     <img
-                      src={v.media[0]?.url}
+                      src={firstImageUrl(v.media)}
                       alt={item.product.name}
                       style={{ width: 100, height: 120, objectFit: "cover", borderRadius: 8, flexShrink: 0 }}
                     />
@@ -133,7 +135,7 @@ const CartPage: React.FC = () => {
                         {item.product.name}
                       </Text>
                       <Text type="secondary" className="d-block mb-2">
-                        {v.size ? `Size: ${v.size} | ` : ""}Color: {v.color}
+                        {v.size ? `Size: ${v.size} | ` : ""}Color: {colorName(v.color)}
                       </Text>
 
                       <div className="d-flex align-items-center gap-2 flex-wrap">

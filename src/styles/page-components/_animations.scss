@@ -196,12 +196,14 @@
   }
 
   // Image zoom on hover (desktop) — enhance existing
-  .image-container img {
+  .image-container img,
+  .image-container video {
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
 
   @media (hover: hover) {
-    &:hover .image-container img {
+    &:hover .image-container img,
+    &:hover .image-container video {
       transform: scale3d(1.08, 1.08, 1) !important;
     }
   }

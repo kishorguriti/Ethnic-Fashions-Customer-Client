@@ -8,6 +8,8 @@ import { addToCart } from "../cart/cartSlice";
 import { toggleWishlist } from "../wishlist/wishlistSlice";
 import type { Product } from "../../types/product";
 import { message } from "antd";
+import { firstImageUrl } from "../../utils/media";
+import CardMedia from "./CardMedia";
 
 const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const dispatch = useAppDispatch();
@@ -16,7 +18,11 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const { wishlistedIds, toggling } = useWishlistSelector();
 
   const displayVariant = product.variants?.[0];
-  const displayImage   = displayVariant?.media?.[0]?.url;
+  // The admin picks the thumbnail by putting it first in the variant's media.
+  // A video thumbnail plays on the card, with the first image as its poster.
+  const cover          = displayVariant?.media?.[0];
+  const displayVideo   = cover?.resourceType === "video" ? cover.url : undefined;
+  const displayImage   = displayVideo ? firstImageUrl(displayVariant?.media) : cover?.url;
   const tags           = Object.values(product.attributes || {})
     .flatMap((v) => (Array.isArray(v) ? v : [v]))
     .slice(0, 2);
@@ -53,13 +59,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   return (
     <div className="product-card" onClick={() => navigate(`/products/${product.slug}`)}>
       <div className="image-container">
-        {displayImage ? (
-          <img src={displayImage} alt={product.name} />
-        ) : (
-          <div style={{ height: 280, background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <Icon icon="mdi:image-off" width="48" color="#ccc" />
-          </div>
-        )}
+        <CardMedia imageUrl={displayImage} videoUrl={displayVideo} alt={product.name} />
 
         <div className="badge-container">
           {displayDiscount > 0 && (

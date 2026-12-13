@@ -1,3 +1,4 @@
+import { colorName } from "../../utils/colorName";
 import React from "react";
 import { Card, Typography, Tag, Space, Divider } from "antd";
 import {
@@ -5,6 +6,7 @@ import {
   CreditCardOutlined, PhoneOutlined,
 } from "@ant-design/icons";
 import type { Address } from "../../types/address";
+import { firstImageUrl } from "../../utils/media";
 
 const { Title, Text } = Typography;
 
@@ -49,7 +51,7 @@ const ReviewStep: React.FC<Props> = ({
           <div key={item.variant._id} className="product-review-item d-flex align-items-start mb-4">
             <div className="product-image-wrapper" style={{ flexShrink: 0 }}>
               <img
-                src={item.variant.media[0]?.url}
+                src={firstImageUrl(item.variant.media)}
                 alt={item.product.name}
                 style={{ width: 80, height: 96, objectFit: "cover", borderRadius: 8 }}
               />
@@ -61,7 +63,7 @@ const ReviewStep: React.FC<Props> = ({
               </div>
               <Space size="small" className="mt-2 flex-wrap">
                 {item.variant.size && <Tag>{`Size: ${item.variant.size}`}</Tag>}
-                <Tag>{`Color: ${item.variant.color}`}</Tag>
+                <Tag>{`Color: ${colorName(item.variant.color)}`}</Tag>
                 <Tag>{`Qty: ${item.quantity}`}</Tag>
                 {item.variant.appliedOffer && (
                   <Tag color="volcano">{item.variant.appliedOffer.title}</Tag>
