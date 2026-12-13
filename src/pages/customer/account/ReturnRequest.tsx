@@ -1,3 +1,4 @@
+import { colorName } from "../../../utils/colorName";
 import React, { useEffect, useState } from "react";
 import { Card, Typography, Empty, Skeleton, message, Divider, Image, Button } from "antd";
 import { useNavigate } from "react-router-dom";
@@ -99,7 +100,7 @@ const ReturnRequest: React.FC = () => {
                       <div className="flex-grow-1">
                         <Text strong className="d-block" style={{ fontSize: 13 }}>{it.name}</Text>
                         <Text type="secondary" className="small">
-                          {[it.color, it.size].filter(Boolean).join(" / ")} · Qty {it.quantity}
+                          {[colorName(it.color), it.size].filter(Boolean).join(" / ")} · Qty {it.quantity}
                         </Text>
                       </div>
                       <Text strong>{money(it.lineTotal)}</Text>

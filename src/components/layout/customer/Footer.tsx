@@ -39,13 +39,13 @@ const Footer: React.FC = () => {
             <h5>Customer Service</h5>
             <ul>
               <li>
-                <Link to="/customer-support">Contact Us</Link>
+                <Link to="/contact-us">Contact Us</Link>
               </li>
               <li>
-                <a href="#shipping">Shipping Info</a>
+                <Link to="/shipping">Shipping Info</Link>
               </li>
               <li>
-                <a href="#returns">Returns & Exchanges</a>
+                <Link to="/returns">Returns & Refunds</Link>
               </li>
               <li>
                 <Link to="/customer-support#faq">FAQ</Link>
@@ -68,6 +68,9 @@ const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/returns">Return & Refund Policy</Link>
+              </li>
+              <li>
+                <Link to="/cancellation">Cancellation Policy</Link>
               </li>
             </ul>
           </div>

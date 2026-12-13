@@ -1,3 +1,4 @@
+import { colorName } from "../../utils/colorName";
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -182,9 +183,13 @@ const ProductDetail = () => {
                 </div>
               ) : media[activeImageIndex]?.resourceType === "video" ? (
                 <video
+                  key={media[activeImageIndex]._id}
                   src={media[activeImageIndex].url}
                   controls
+                  playsInline
+                  preload="metadata"
                   className="gallery-main-media"
+                  style={{ background: "#000", objectFit: "contain" }}
                 />
               ) : (
                 <Image
@@ -205,7 +210,21 @@ const ProductDetail = () => {
                     onClick={() => setActiveImageIndex(i)}
                   >
                     {m.resourceType === "video" ? (
-                      <Icon icon="mdi:play-circle-outline" width="36" color="#666" />
+                      <span style={{ position: "relative", display: "block", width: "100%", height: "100%" }}>
+                        <video
+                          src={m.url}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", background: "#000" }}
+                        />
+                        <Icon
+                          icon="mdi:play-circle"
+                          width="28"
+                          color="#fff"
+                          style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", filter: "drop-shadow(0 0 2px rgba(0,0,0,.6))" }}
+                        />
+                      </span>
                     ) : (
                       <img src={m.url} alt={`view ${i + 1}`} />
                     )}
@@ -260,13 +279,13 @@ const ProductDetail = () => {
             {/* Color swatches */}
             <div className="selector-section">
               <p className="selector-label">
-                Color: <strong>{selectedColor}</strong>
+                Color: <strong>{colorName(selectedColor)}</strong>
               </p>
               <div className="color-swatches">
                 {uniqueColors.map((color) => {
                   const variant = product.variants.find((v) => v.color === color && v.isActive);
                   return (
-                    <Tooltip title={color} key={color}>
+                    <Tooltip title={colorName(color)} key={color}>
                       <div
                         className={`color-swatch ${selectedColor === color ? "active" : ""} ${!variant?.inStock ? "out-of-stock" : ""}`}
                         style={{ background: color.toLowerCase() }}

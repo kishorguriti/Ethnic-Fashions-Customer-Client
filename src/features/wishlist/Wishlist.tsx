@@ -1,3 +1,4 @@
+import { colorName } from "../../utils/colorName";
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Card, Tag, Typography, Spin, message } from "antd";
@@ -5,6 +6,7 @@ import { HeartFilled, ShoppingCartOutlined } from "@ant-design/icons";
 import { useAppDispatch, useWishlistSelector } from "../../hooks";
 import { fetchWishlist, toggleWishlist } from "./wishlistSlice";
 import { addToCart } from "../cart/cartSlice";
+import { firstImageUrl } from "../../utils/media";
 
 const { Text, Title } = Typography;
 
@@ -74,7 +76,7 @@ const Wishlist: React.FC = () => {
                   cover={
                     <div style={{ position: "relative" }}>
                       <img
-                        src={v.media[0]?.url}
+                        src={firstImageUrl(v.media)}
                         alt={p.name}
                         style={{ width: "100%", height: 240, objectFit: "cover", cursor: "pointer" }}
                         onClick={() => navigate(`/products/${p.slug}`)}
@@ -117,7 +119,7 @@ const Wishlist: React.FC = () => {
                       {p.name}
                     </Text>
                     <Text type="secondary" className="small d-block mb-1">
-                      {v.size ? `${v.size} | ` : ""}{v.color}
+                      {v.size ? `${v.size} | ` : ""}{colorName(v.color)}
                     </Text>
                     {p.brand && <Tag className="mb-2">{p.brand}</Tag>}
 
