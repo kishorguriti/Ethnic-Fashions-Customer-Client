@@ -8,7 +8,7 @@ import {
 } from "../../services/cartApi";
 import type { CartState } from "../../types/cart";
 
-const emptyCart = { items: [], subtotal: 0, totalItems: 0, couponCode: null, discount: 0 };
+const emptyCart = { items: [], subtotal: 0, totalItems: 0, promoDiscount: 0, appliedPromos: [], couponCode: null, discount: 0 };
 
 const initialState: CartState = {
   ...emptyCart,
@@ -57,10 +57,15 @@ export const clearCart = createAsyncThunk(
   }
 );
 
-const setCartData = (state: CartState, payload: { items: CartState["items"]; subtotal: number; totalItems: number }) => {
-  state.items      = payload.items;
-  state.subtotal   = payload.subtotal;
-  state.totalItems = payload.totalItems;
+const setCartData = (
+  state: CartState,
+  payload: { items: CartState["items"]; subtotal: number; totalItems: number; promoDiscount?: number; appliedPromos?: CartState["appliedPromos"] },
+) => {
+  state.items         = payload.items;
+  state.subtotal      = payload.subtotal;
+  state.totalItems    = payload.totalItems;
+  state.promoDiscount = payload.promoDiscount ?? 0;
+  state.appliedPromos = payload.appliedPromos ?? [];
 };
 
 const cartSlice = createSlice({

@@ -32,12 +32,32 @@ export interface CartItem {
   quantity: number;
   addedAt: string;
   lineTotal: number;
+  /** Units of this line made free by a Buy X Get Y offer */
+  freeQty?: number;
+  bogoOffer?: BogoOffer | null;
+}
+
+export interface BogoOffer {
+  _id: string;
+  title: string;
+  icon?: string;
+  buyQty: number;
+  getQty: number;
+  label: string;
+}
+
+export interface AppliedPromo extends BogoOffer {
+  saving: number;
+  freeUnits: number;
 }
 
 export interface CartState {
   items: CartItem[];
   subtotal: number;
   totalItems: number;
+  /** Buy X Get Y savings on the cart (server-computed) */
+  promoDiscount: number;
+  appliedPromos: AppliedPromo[];
   loading: boolean;
   mutating: boolean; // true while add/remove/update is in-flight
   error: string | null;

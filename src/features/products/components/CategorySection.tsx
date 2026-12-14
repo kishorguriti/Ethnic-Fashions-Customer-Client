@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchCategories } from "../../category/categorySlice";
 import type { RootState, AppDispatch } from "../../../store";
-import EthnicGradientTitle from "../../../assets/svg/Ethnic Style.svg";
+import EthnicGradientTitle from "../../../assets/svg/Ethnic Fashion.svg";
 
 const OVERLAY =
   "linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.75) 100%)";
@@ -38,7 +38,7 @@ const CategoryCards = () => {
         <img
           src={EthnicGradientTitle}
           alt="EthnicGradientTitle"
-          style={{ width: "273px" }}
+          style={{ width: "350px", maxWidth: "100%" }}
           className="ethnic-gradient-title"
         />
         <p className="text-center" style={{ color: "#64748B" }}>

@@ -21,6 +21,7 @@ import PaymentStep from "./PaymentStep";
 import ReviewStep from "./ReviewStep";
 import AddressStep from "./AddressStep";
 import { firstImageUrl } from "../../utils/media";
+import { useStoreConfig, shippingFor, amountToFreeShipping } from "../../hooks/useStoreConfig";
 
 const { Title, Text } = Typography;
 
@@ -30,7 +31,8 @@ const CheckoutPage: React.FC = () => {
   const navigate  = useNavigate();
   const dispatch  = useAppDispatch();
   const cartState = useAppSelector((s) => s.cart);
-  const { items, subtotal, totalItems, couponCode, discount } = cartState as any;
+  const { items, subtotal, totalItems, couponCode, discount, promoDiscount = 0, appliedPromos = [] } = cartState as any;
+  const storeConfig = useStoreConfig();
 
   // ── Step state ────────────────────────────────────────────────────────────
   const [step, setStep]           = useState(0);
@@ -42,7 +44,6 @@ const CheckoutPage: React.FC = () => {
 
   // ── Delivery / payment ────────────────────────────────────────────────────
   const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "express">("standard");
-  const [shippingCost, setShippingCost]     = useState(0);
   // Storefront exposes just two modes; "online" hands off to Razorpay.
   const [paymentMethod, setPaymentMethod]   = useState<"cod" | "online">("online");
 
@@ -151,7 +152,9 @@ const CheckoutPage: React.FC = () => {
 
   // ── Derived totals (mirrors the server: tax on the post-discount amount) ────
   const orderDiscount = discount ?? 0;
-  const taxable = Math.max(0, (subtotal ?? 0) - orderDiscount);
+  const orderValue    = Math.max(0, (subtotal ?? 0) - promoDiscount);   // after BOGO
+  const shippingCost  = shippingFor(storeConfig, deliveryMethod, orderValue);
+  const taxable = Math.max(0, orderValue - orderDiscount);
   const tax     = Math.round(taxable * 0.08);
   const total   = taxable + shippingCost + tax;
 
@@ -203,7 +206,10 @@ const CheckoutPage: React.FC = () => {
             {step === 1 && (
               <DeliveryStep
                 selected={deliveryMethod}
-                onChange={(method, cost) => { setDeliveryMethod(method as any); setShippingCost(cost); }}
+                onChange={(method) => setDeliveryMethod(method as any)}
+                standardCost={shippingFor(storeConfig, "standard", orderValue)}
+                expressCost={shippingFor(storeConfig, "express", orderValue)}
+                toFreeShipping={amountToFreeShipping(storeConfig, orderValue)}
               />
             )}
             {step === 2 && (
@@ -222,6 +228,7 @@ const CheckoutPage: React.FC = () => {
                 subtotal={subtotal ?? 0}
                 discount={orderDiscount}
                 couponCode={couponCode ?? ""}
+                promoDiscount={promoDiscount}
               />
             )}
 
@@ -301,6 +308,12 @@ const CheckoutPage: React.FC = () => {
                   <Text type="secondary">Subtotal</Text>
                   <Text strong>₹{(subtotal ?? 0).toLocaleString()}</Text>
                 </div>
+                {(appliedPromos as any[]).map((p) => (
+                  <div className="price-line" key={p._id}>
+                    <Text type="secondary">{p.label}</Text>
+                    <Text type="success" strong>−₹{p.saving.toLocaleString()}</Text>
+                  </div>
+                ))}
                 {orderDiscount > 0 && (
                   <div className="price-line">
                     <Text type="secondary">Discount{couponCode ? ` (${couponCode})` : ""}</Text>

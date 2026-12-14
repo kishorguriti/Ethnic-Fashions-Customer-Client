@@ -55,8 +55,8 @@ const HeroSlide = ({ banner }: { banner: Banner }) => {
       className="heroBannerSlide"
       style={{
         position:           "relative",
-        height:             "calc(100vh - var(--header-h, 170px))",
-        minHeight:          420,
+        height:             "calc(100svh - var(--header-h, 170px))",
+        minHeight:          360,
         backgroundImage:    !isVideo && imgUrl ? `url(${imgUrl})` : undefined,
         backgroundSize:     "cover",
         backgroundPosition: objectPos,

@@ -2,7 +2,7 @@
 
 // ── Fallback gradient banner (no image) ───────────────────────────────────────
 .heroContainer {
-  height: calc(100vh - var(--header-h, 170px));
+  height: calc(100svh - var(--header-h, 170px));
   min-height: 420px;
   background: linear-gradient(115deg, $primary-purple 10%, #a236f0 50%, $accent-pink 90%);
   color: white;
@@ -108,7 +108,7 @@
   // Fallback gradient banner
   .heroContainer {
     min-height: 70vh;
-    height: calc(100vh - var(--header-h, 90px));
+    height: calc(100svh - var(--header-h, 90px));
     align-items: flex-end;
 
     .heroBody {

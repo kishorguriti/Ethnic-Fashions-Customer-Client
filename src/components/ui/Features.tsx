@@ -1,4 +1,5 @@
 import React from "react";
+import { useStoreConfig } from "../../hooks/useStoreConfig";
 import {
   CarOutlined,
   ReloadOutlined,
@@ -41,11 +42,20 @@ const features: FeatureItem[] = [
 ];
 
 const Features: React.FC = () => {
+  const config = useStoreConfig();
+  const ship = config?.shipping;
+  const items = features.map((f) =>
+    f.title !== "Free Shipping" || !ship
+      ? f
+      : ship.freeShippingEnabled
+        ? { ...f, description: `On orders above ₹${ship.freeShippingThreshold.toLocaleString("en-IN")}` }
+        : { ...f, title: "Fast Delivery", description: "Across India" },
+  );
   return (
     <section className="features-section">
       <div className="container">
         <div className="row g-4">
-          {features.map((item, index) => (
+          {items.map((item, index) => (
             <div key={index} className="col-12 col-sm-6 col-lg-3">
               <div className={`feature-card card-${item.colorClass}`}>
                 <div className={`icon-box ${item.colorClass}`}>{item.icon}</div>

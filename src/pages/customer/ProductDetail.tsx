@@ -261,6 +261,11 @@ const ProductDetail = () => {
                 {selectedVariant.appliedOffer && (
                   <Tag color="magenta" className="ms-1">{selectedVariant.appliedOffer.title}</Tag>
                 )}
+                {product.bogoOffer && (
+                  <div style={{ fontSize: 13, color: "#7a1030", marginTop: 6, fontWeight: 600 }}>
+                    {product.bogoOffer.icon || "🎁"} {product.bogoOffer.label} — {product.bogoOffer.title}. Add {product.bogoOffer.buyQty + product.bogoOffer.getQty} to your cart; the cheapest {product.bogoOffer.getQty > 1 ? `${product.bogoOffer.getQty} are` : "one is"} free.
+                  </div>
+                )}
                 {(selectedVariant.offerSaving ?? 0) > 0 && (
                   <div style={{ fontSize: 13, color: "#52c41a", marginTop: 4 }}>
                     You save ₹{selectedVariant.offerSaving!.toLocaleString()} with this offer

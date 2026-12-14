@@ -12,8 +12,10 @@ const PHONE_RE = /^[6-9]\d{9}$/;
 export default function Login() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const location  = useLocation();
-  const { user, loading, error } = useSelector((state: RootState) => state.auth);
+  const location = useLocation();
+  const { user, loading, error } = useSelector(
+    (state: RootState) => state.auth,
+  );
 
   // Redirect to where the user was trying to go, or home
   const from = (location.state as any)?.from?.pathname || "/";
@@ -32,59 +34,94 @@ export default function Login() {
   };
 
   return (
-    <div className="container mt-5" style={{ maxWidth: 400 }}>
-      <h2 className="mb-2 special-font-cls">Sign In</h2>
-      <p className="text-muted mb-4 small">
-        New here? <Link to="/register">Create an account</Link>
-      </p>
+    <div className="auth-page">
+      <div className="auth-card">
+        <aside className="auth-brand">
+          <img src="/logo.png" alt="Ethnic Fashion" />
+          <h3>Welcome back</h3>
+          <p>Sign in to explore handcrafted sarees, lehengas and jewellery.</p>
+          <ul className="auth-perks">
+            <li>Track your orders in one place</li>
+            <li>Save favourites to your wishlist</li>
+            <li>Faster, secure checkout</li>
+          </ul>
+        </aside>
 
-      {error && (
-        <Alert message={error} type="error" showIcon className="mb-3" />
-      )}
+        <section className="auth-form">
+          <h2>Sign In</h2>
+          <p className="auth-sub">
+            New here? <Link to="/register">Create an account</Link>
+          </p>
 
-      <Form layout="vertical" onFinish={onFinish}>
-        <Form.Item
-          name="identifier"
-          label="Email or Mobile Number"
-          rules={[
-            { required: true, message: "Enter your email or mobile number" },
-            {
-              validator(_, value) {
-                if (!value || EMAIL_RE.test(value.trim()) || PHONE_RE.test(value.trim())) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(new Error("Enter a valid email or 10-digit mobile number"));
-              },
-            },
-          ]}
-        >
-          <Input
-            prefix={<MailOutlined style={{ color: "#bfbfbf" }} />}
-            suffix={<MobileOutlined style={{ color: "#bfbfbf" }} />}
-            placeholder="email@example.com or 9876543210"
-            size="large"
-          />
-        </Form.Item>
+          {error && (
+            <Alert message={error} type="error" showIcon className="mb-3" />
+          )}
 
-        <Form.Item
-          name="password"
-          label="Password"
-          rules={[{ required: true, message: "Password is required" }]}
-        >
-          <Input.Password prefix={<LockOutlined />} size="large" />
-        </Form.Item>
+          <Form layout="vertical" onFinish={onFinish}>
+            <Form.Item
+              name="identifier"
+              label="Email or Mobile Number"
+              rules={[
+                {
+                  required: true,
+                  message: "Enter your email or mobile number",
+                },
+                {
+                  validator(_, value) {
+                    if (
+                      !value ||
+                      EMAIL_RE.test(value.trim()) ||
+                      PHONE_RE.test(value.trim())
+                    ) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(
+                      new Error(
+                        "Enter a valid email or 10-digit mobile number",
+                      ),
+                    );
+                  },
+                },
+              ]}
+            >
+              <Input
+                prefix={<MailOutlined style={{ color: "#bfbfbf" }} />}
+                suffix={<MobileOutlined style={{ color: "#bfbfbf" }} />}
+                placeholder="email@example.com or 9876543210"
+                size="large"
+                autoComplete="username"
+              />
+            </Form.Item>
 
-        <Button
-          type="primary"
-          htmlType="submit"
-          loading={loading}
-          block
-          size="large"
-          className="btnPrimary"
-        >
-          Sign In
-        </Button>
-      </Form>
+            <Form.Item
+              name="password"
+              label="Password"
+              rules={[{ required: true, message: "Password is required" }]}
+            >
+              <Input.Password
+                prefix={<LockOutlined style={{ color: "#bfbfbf" }} />}
+                placeholder="Enter your password"
+                size="large"
+                autoComplete="current-password"
+              />
+            </Form.Item>
+
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              block
+              size="large"
+              className="btnPrimary auth-submit"
+            >
+              Sign In
+            </Button>
+          </Form>
+          <p className="auth-footnote">
+            Your details are encrypted and never shared.
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

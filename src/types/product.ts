@@ -51,6 +51,8 @@ export interface Product {
   approvalStatus: "pending" | "approved" | "rejected";
   isActive: boolean;
   variants: ProductVariant[];
+  /** Active Buy X Get Y offer for this product, if any */
+  bogoOffer?: { _id: string; title: string; icon?: string; buyQty: number; getQty: number; label: string } | null;
   createdAt: string;
 }
 

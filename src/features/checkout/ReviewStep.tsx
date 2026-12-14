@@ -28,13 +28,14 @@ interface Props {
   subtotal:       number;
   discount?:      number;
   couponCode?:    string;
+  promoDiscount?: number;
 }
 
 const ReviewStep: React.FC<Props> = ({
   address, deliveryMethod, shippingCost, paymentMethod, items, subtotal,
-  discount = 0, couponCode = "",
+  discount = 0, couponCode = "", promoDiscount = 0,
 }) => {
-  const taxable = Math.max(0, subtotal - discount);
+  const taxable = Math.max(0, subtotal - promoDiscount - discount);
   const tax     = Math.round(taxable * 0.08);
   const total   = taxable + shippingCost + tax;
 
@@ -81,6 +82,12 @@ const ReviewStep: React.FC<Props> = ({
             <Text type="secondary">Subtotal</Text>
             <Text>₹{subtotal.toLocaleString()}</Text>
           </div>
+          {promoDiscount > 0 && (
+            <div className="d-flex justify-content-between">
+              <Text type="secondary">Offer savings</Text>
+              <Text type="success">−₹{promoDiscount.toLocaleString()}</Text>
+            </div>
+          )}
           {discount > 0 && (
             <div className="d-flex justify-content-between">
               <Text type="secondary">Discount{couponCode ? ` (${couponCode})` : ""}</Text>

@@ -7,6 +7,11 @@ const { Title, Text } = Typography;
 interface Props {
   selected: string;
   onChange: (method: string, cost: number) => void;
+  /** Fees from admin Store Settings, already resolved for this cart */
+  standardCost: number;
+  expressCost: number;
+  /** ₹ still needed for free standard delivery (0 = qualified / not offered) */
+  toFreeShipping?: number;
 }
 
 const METHODS = [
@@ -14,23 +19,21 @@ const METHODS = [
     id:    "standard",
     title: "Standard Shipping",
     time:  "5–7 business days",
-    cost:  0,
-    tag:   "FREE",
-    tagColor: "success" as const,
+    tag:   "Standard",
+    tagColor: "default" as const,
     icon:  <TruckOutlined />,
   },
   {
     id:    "express",
     title: "Express Shipping",
     time:  "2–3 business days",
-    cost:  199,
     tag:   "Fast",
     tagColor: "blue" as const,
     icon:  <RocketOutlined />,
   },
 ];
 
-const DeliveryStep: React.FC<Props> = ({ selected, onChange }) => (
+const DeliveryStep: React.FC<Props> = ({ selected, onChange, standardCost, expressCost, toFreeShipping = 0 }) => (
   <div className="delivery-step-wrapper">
     <Card className="delivery-selection-card" bordered={false}>
       <div className="d-flex align-items-center mb-4">
@@ -38,8 +41,14 @@ const DeliveryStep: React.FC<Props> = ({ selected, onChange }) => (
         <Title level={4} className="m-0">Delivery Options</Title>
       </div>
 
+      {toFreeShipping > 0 && (
+        <Text type="secondary" className="d-block mb-3 small">
+          Add ₹{toFreeShipping.toLocaleString("en-IN")} more to your cart for free standard delivery.
+        </Text>
+      )}
+
       <Radio.Group className="w-100" value={selected}>
-        {METHODS.map((m) => (
+        {METHODS.map((m0) => ({ ...m0, cost: m0.id === "express" ? expressCost : standardCost })).map((m) => (
           <div
             key={m.id}
             className={`delivery-option ${selected === m.id ? "active" : ""}`}

@@ -1,0 +1,80 @@
+// ── /offers page ─────────────────────────────────────────────────────────────
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.offer-card {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 28px 24px 20px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(145deg, #7a1030 0%, #a3174a 60%, #c9963c 140%);
+  box-shadow: 0 12px 30px rgba(122, 16, 48, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover, &:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(122, 16, 48, 0.35);
+    outline: none;
+  }
+
+  .offer-card-ribbon {
+    position: absolute;
+    top: 14px;
+    right: -34px;
+    transform: rotate(35deg);
+    background: #c9963c;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 4px 40px;
+    text-transform: uppercase;
+  }
+
+  .offer-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    font-size: 32px;
+    line-height: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .offer-card-label { color: #fff; font-size: 26px; font-weight: 700; margin: 12px 0 4px; }
+  .offer-card-title { margin: 0 0 4px; font-size: 15px; opacity: 0.95; }
+  .offer-card-scope { margin: 0; font-size: 13px; opacity: 0.8; }
+
+  .offer-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 13px;
+  }
+
+  .offer-card-cta { font-weight: 600; }
+}
+
+.offers-empty {
+  text-align: center;
+  max-width: 460px;
+  margin: 40px auto;
+  padding: 48px 24px;
+  border-radius: 16px;
+  background: #fef6eb;
+  border: 1px dashed rgba(201, 150, 60, 0.6);
+
+  .offers-empty-icon { font-size: 48px; color: #c9963c; }
+  h3 { margin: 16px 0 8px; color: #7a1030; }
+  p { color: #7a6a5a; margin-bottom: 24px; }
+}
