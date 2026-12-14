@@ -1,4 +1,5 @@
 import React from "react";
+import OfferIcon from "../../components/ui/OfferIcon";
 import { Rate, Tag } from "antd";
 import { HeartOutlined, HeartFilled } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
@@ -66,13 +67,14 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
             <div className="discount-badge">{displayDiscount}% OFF</div>
           )}
           {displayVariant?.appliedOffer && (
-            <div className="collection-badge" style={{ background: "#f209a2" }}>
-              {displayVariant.appliedOffer.title}
+            <div className="offer-badge" title={displayVariant.appliedOffer.title}>
+              <span className="offer-badge-text">{displayVariant.appliedOffer.title}</span>
             </div>
           )}
           {product.bogoOffer && (
-            <div className="collection-badge" style={{ background: "#7a1030" }}>
-              {product.bogoOffer.icon || "🎁"} {product.bogoOffer.label}
+            <div className="offer-badge offer-badge--bogo" title={product.bogoOffer.title}>
+              <OfferIcon icon={product.bogoOffer.icon} iconUrl={product.bogoOffer.iconUrl} className="offer-badge-icon" />
+              <span className="offer-badge-text">{product.bogoOffer.label}</span>
             </div>
           )}
           {!displayVariant?.inStock && (

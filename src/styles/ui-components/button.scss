@@ -46,21 +46,8 @@
     background: transparent !important;
 }
 
-.add-to-cart-btn {
-    @include basicBtnStyles;
-    border: 1.6px solid #fff !important;
-    color: #000 !important;
-    background: #fff !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    font-weight: 500;
-    font-size: 12px;
-
-    &:hover {
-        color: #fff !important;
-        background: #155DFC !important;
-    }
-}
+// .add-to-cart-btn (Quick Add / Select Size) is styled in
+// page-components/_trending-products.scss (brand burgundy/gold).
 
 .hero-explore-collection-btn {
     border: 0.8px solid #BEDBFF !important;

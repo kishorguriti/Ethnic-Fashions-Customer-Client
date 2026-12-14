@@ -1,4 +1,5 @@
 import React from "react";
+import OfferIcon from "../../components/ui/OfferIcon";
 import { useNavigate } from "react-router-dom";
 import { Button, Skeleton } from "antd";
 import { GiftOutlined, ClockCircleOutlined, ArrowRightOutlined } from "@ant-design/icons";
@@ -20,7 +21,9 @@ const OfferCard: React.FC<{ p: Promotion }> = ({ p }) => {
     <div className="offer-card" onClick={() => navigate(`/products?offer=${p._id}`)} role="link" tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && navigate(`/products?offer=${p._id}`)}>
       <div className="offer-card-ribbon">{p.type === "bogo" ? "Buy X Get Y" : "Discount"}</div>
-      <span className="offer-card-icon" aria-hidden>{p.icon || "🎁"}</span>
+      <span className="offer-card-icon" aria-hidden>
+        <OfferIcon icon={p.icon} iconUrl={p.iconUrl} size={p.iconUrl ? 40 : 32} />
+      </span>
       <h3 className="offer-card-label">{p.label}</h3>
       <p className="offer-card-title">{p.title}</p>
       <p className="offer-card-scope">{p.scope}</p>

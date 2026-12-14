@@ -175,18 +175,8 @@
 // ── Product card animations ───────────────────────────────────────────────────
 
 .product-card {
-  will-change: transform;
-  transform: translateZ(0);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.3s ease !important;
-
-  // Desktop — lift on hover
-  @media (hover: hover) {
-    &:hover {
-      transform: translate3d(0, -6px, 0) !important;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12) !important;
-    }
-  }
+  // The card itself stays still on hover — only the product photo zooms
+  // (inside the clipped .image-container, see below).
 
   // Mobile — press scale on tap
   @media (hover: none) {
@@ -195,16 +185,35 @@
     }
   }
 
-  // Image zoom on hover (desktop) — enhance existing
-  .image-container img,
-  .image-container video {
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  // ── Photo zoom on hover (desktop) — the single source of truth ──────────
+  // Direct children only: the product photo/video, not icons inside badges.
+  // GPU-composited (scale3d + backface hidden) with a long ease-out so it
+  // glides in and settles back just as smoothly when the pointer leaves.
+  .image-container {
+    isolation: isolate;                      // keep rounded corners crisp while scaling
+    -webkit-mask-image: -webkit-radial-gradient(white, black); // Safari corner-clip fix
+  }
+
+  .image-container > img,
+  .image-container > video {
+    transform: scale3d(1, 1, 1);
+    transform-origin: center center;
+    backface-visibility: hidden;
+    will-change: transform;
+    transition: transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
   }
 
   @media (hover: hover) {
-    &:hover .image-container img,
-    &:hover .image-container video {
-      transform: scale3d(1.08, 1.08, 1) !important;
+    &:hover .image-container > img,
+    &:hover .image-container > video {
+      transform: scale3d(1.12, 1.12, 1) !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image-container > img,
+    .image-container > video {
+      transition: none !important;
     }
   }
 
@@ -338,7 +347,8 @@
 
 // ── Discount/Offer badge pop ──────────────────────────────────────────────────
 .discount-badge,
-.collection-badge {
+.collection-badge,
+.offer-badge {
   animation: badgePop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

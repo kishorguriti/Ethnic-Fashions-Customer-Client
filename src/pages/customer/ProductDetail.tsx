@@ -1,4 +1,5 @@
 import { colorName } from "../../utils/colorName";
+import OfferIcon from "../../components/ui/OfferIcon";
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -263,7 +264,7 @@ const ProductDetail = () => {
                 )}
                 {product.bogoOffer && (
                   <div style={{ fontSize: 13, color: "#7a1030", marginTop: 6, fontWeight: 600 }}>
-                    {product.bogoOffer.icon || "🎁"} {product.bogoOffer.label} — {product.bogoOffer.title}. Add {product.bogoOffer.buyQty + product.bogoOffer.getQty} to your cart; the cheapest {product.bogoOffer.getQty > 1 ? `${product.bogoOffer.getQty} are` : "one is"} free.
+                    <OfferIcon icon={product.bogoOffer.icon} iconUrl={product.bogoOffer.iconUrl} /> {product.bogoOffer.label} — {product.bogoOffer.title}. Add {product.bogoOffer.buyQty + product.bogoOffer.getQty} to your cart; the cheapest {product.bogoOffer.getQty > 1 ? `${product.bogoOffer.getQty} are` : "one is"} free.
                   </div>
                 )}
                 {(selectedVariant.offerSaving ?? 0) > 0 && (

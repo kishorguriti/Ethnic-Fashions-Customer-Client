@@ -41,6 +41,7 @@ export interface BogoOffer {
   _id: string;
   title: string;
   icon?: string;
+  iconUrl?: string;
   buyQty: number;
   getQty: number;
   label: string;

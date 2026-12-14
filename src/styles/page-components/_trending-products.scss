@@ -17,13 +17,13 @@
             aspect-ratio: 1 / 1.2;
             cursor: pointer;
 
-            img,
-            video {
+            > img,
+            > video {
                 width: 100%;
                 height: 100%;
                 object-fit: cover;
                 display: block;
-                transition: transform 0.5s ease;
+                // zoom transition lives in _animations.scss (.product-card)
             }
 
             .badge-container {
@@ -43,6 +43,43 @@
                     font-weight: bold;
                     width: fit-content;
                     z-index: 2;
+                }
+
+                // Offer tags: burgundy → gold brand gradient, white text, thin gold
+                // edge — premium and readable over any product photo.
+                .offer-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    max-width: 170px;
+                    width: fit-content;
+                    padding: 4px 11px 4px 9px;
+                    border-radius: 20px;
+                    font-size: 11px;
+                    font-weight: 700;
+                    letter-spacing: 0.2px;
+                    color: #fff;
+                    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+                    background: linear-gradient(120deg, #7a1030 0%, #a3174a 55%, #c9963c 100%);
+                    border: 1px solid rgba(240, 207, 140, 0.9);
+                    box-shadow: 0 3px 10px rgba(122, 16, 48, 0.35);
+                    z-index: 2;
+
+                    .offer-badge-text {
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+
+                    .offer-badge-icon { flex-shrink: 0; }
+                }
+
+                // Buy X Get Y: same burgundy → gold, a touch deeper and with a
+                // soft sheen so it reads as the headline offer
+                .offer-badge--bogo {
+                    background:
+                        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 55%),
+                        linear-gradient(120deg, #6a0d29 0%, #9c1545 50%, #d4a24c 100%);
                 }
 
                 .collection-badge {
@@ -87,10 +124,7 @@
             }
 
             &:hover {
-                img {
-                    transform: scale(1.1); // Adjust scale (1.1 = 10% zoom)
-                }
-
+                // photo zoom handled in _animations.scss (.product-card)
                 .quick-add-container {
                     // display: block;
                     opacity: 1;
@@ -139,6 +173,7 @@
                 gap: 4px;
 
                 .discount-badge,
+                .offer-badge,
                 .collection-badge {
                     font-size: 10px;
                     padding: 3px 8px;
@@ -221,32 +256,65 @@
 
 // ── Mobile product card button (add-to-cart / select-size) ────────────────────
 .add-to-cart-btn {
+    // Brand quick-add: burgundy with a thin gold edge; warms toward gold on hover.
+    position: relative;
+    overflow: hidden;
+    isolation: isolate; // keeps ::before behind the label but inside the button
     width: 100%;
     height: 44px;
-    background: rgba(255, 255, 255, 0.95);
-    border: none;
+    border: 1px solid rgba(240, 207, 140, 0.75);
     border-radius: 12px;
     font-size: 14px;
     font-weight: 600;
-    color: #1a1a2e;
+    letter-spacing: 0.3px;
+    color: #fff;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: transform 0.15s, background 0.15s;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    background: linear-gradient(120deg, #6a0d29 0%, #8e1340 60%, #a3174a 100%);
+    box-shadow: 0 6px 18px rgba(122, 16, 48, 0.35);
     -webkit-tap-highlight-color: transparent;
+    transition: box-shadow 0.3s ease, transform 0.15s ease;
+
+    // Gold wash that fades in on hover (gradients can't transition directly)
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(120deg, #7a1030 0%, #a3174a 55%, #c9963c 100%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    // Soft light sheen that sweeps across on hover
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 30%, rgba(255, 236, 190, 0.35) 50%, transparent 70%);
+        transform: translateX(-120%);
+        transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        pointer-events: none;
+    }
 
     @media (hover: hover) {
         &:hover {
-            background: #fff;
-            transform: scale(1.02);
+            box-shadow: 0 8px 22px rgba(122, 16, 48, 0.45);
+
+            &::before { opacity: 1; }
+            &::after  { transform: translateX(120%); }
         }
     }
 
     &:active {
         transform: scale(0.97);
-        background: #f0f4ff;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #c9963c;
+        outline-offset: 2px;
     }
 }
