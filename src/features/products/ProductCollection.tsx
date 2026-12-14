@@ -1,3 +1,4 @@
+import { useStoreConfig } from "../../hooks/useStoreConfig";
 import { Row, Col, Select, Switch, Checkbox, Collapse, Skeleton, Empty, Pagination, Card, Drawer, Button } from "antd";
 import { FilterOutlined } from "@ant-design/icons";
 import { useEffect, useState, useCallback } from "react";
@@ -73,6 +74,10 @@ const ProductCollection = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const categorySlug = searchParams.get("category") || "";
+  const searchQuery = (searchParams.get("search") || "").trim();
+  const offerParam = (searchParams.get("offer") || "").trim();
+  const storeConfig = useStoreConfig();
+  const promo = storeConfig?.promotions.find((p) => p._id === offerParam);
 
   const { list, total, pages, loading: productsLoading } = useSelector((state: RootState) => state.products);
   const { selected: category, loading: catLoading } = useSelector((state: RootState) => state.categories);
@@ -89,7 +94,7 @@ const ProductCollection = () => {
     setInStockOnly(false);
     setPage(1);
     dispatch(clearSelected());
-  }, [categorySlug, dispatch]);
+  }, [categorySlug, searchQuery, offerParam, dispatch]);
 
   // Fetch category details to know if it's top-level or a subcategory
   useEffect(() => {
@@ -105,10 +110,12 @@ const ProductCollection = () => {
 
   // Only fetch products if we're on a subcategory or "All Products"
   const loadProducts = useCallback(() => {
-    if (isTopLevel) return; // don't fetch — show subcategory picker instead
+    if (isTopLevel && !searchQuery && !offerParam) return; // don't fetch — show subcategory picker instead
 
     const filters: ProductFilters = {
       category: categorySlug || undefined,
+      search: searchQuery || undefined,
+      offer: offerParam || undefined,
       sortBy: sortBy as ProductFilters["sortBy"],
       inStock: inStockOnly || undefined,
       page,
@@ -118,7 +125,7 @@ const ProductCollection = () => {
       if (values.length > 0) filters[key] = values.join(",");
     });
     dispatch(fetchProducts(filters));
-  }, [categorySlug, sortBy, inStockOnly, page, selectedFilters, dispatch, isTopLevel]);
+  }, [categorySlug, searchQuery, offerParam, sortBy, inStockOnly, page, selectedFilters, dispatch, isTopLevel]);
 
   useEffect(() => { loadProducts(); }, [loadProducts]);
 
@@ -150,7 +157,7 @@ const ProductCollection = () => {
     );
   }
 
-  if (isTopLevel && category) {
+  if (isTopLevel && category && !searchQuery && !offerParam) {
     return (
       <SubcategoryPicker
         category={category}
@@ -164,14 +171,28 @@ const ProductCollection = () => {
 
   // ── Subcategory or All Products: show product grid ────────────────────────
   const filterableAttributes = category?.filterableAttributes || [];
-  const categoryTitle = category?.name || (categorySlug ? categorySlug : "All Products");
+  const categoryTitle = offerParam
+    ? promo ? promo.label : "Special Offers"
+    : searchQuery
+    ? `Results for "${searchQuery}"`
+    : category?.name || (categorySlug ? categorySlug : "All Products");
 
   return (
     <div className="container collection-container">
       <div className="collection-header">
-        <h5>Our Collection</h5>
+        <h5>{offerParam ? (promo?.title || "Special Offer") : searchQuery ? "Search" : "Our Collection"}</h5>
         <h1>{categoryTitle}</h1>
-        <p>Discover timeless elegance in every piece</p>
+        <p>
+          {offerParam
+            ? productsLoading
+              ? "Loading offer products…"
+              : `${total} ${total === 1 ? "product" : "products"} in this offer${promo?.type === "bogo" ? " · the cheapest items in each set are free" : ""}`
+            : searchQuery
+            ? productsLoading
+              ? "Searching…"
+              : `${total} ${total === 1 ? "product" : "products"} found`
+            : "Discover timeless elegance in every piece"}
+        </p>
       </div>
 
       <Row gutter={40}>

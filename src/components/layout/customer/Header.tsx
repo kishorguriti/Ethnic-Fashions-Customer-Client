@@ -11,13 +11,15 @@ import {
   MenuOutlined,
   CloseOutlined,
   RightOutlined,
+  CustomerServiceOutlined,
 } from "@ant-design/icons";
-import Logo from "../../../assets/svg/Ethnic Style.svg";
-import { NavLink, useNavigate } from "react-router-dom";
+const Logo = "/logo.png";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useAppDispatch, useCartSelector, useWishlistSelector } from "../../../hooks";
 import { fetchCategories } from "../../../features/category/categorySlice";
+import { useStoreConfig } from "../../../hooks/useStoreConfig";
 import { logoutUser } from "../../../features/auth/authSlice";
 import { resetCart } from "../../../features/cart/cartSlice";
 import { resetWishlist } from "../../../features/wishlist/wishlistSlice";
@@ -44,6 +46,37 @@ const Header = () => {
     dispatch(fetchCategories());
   }, [dispatch]);
 
+  // Announcement text comes from admin Settings → Shipping
+  const storeConfig = useStoreConfig();
+  const announcementText = storeConfig
+    ? (storeConfig.announcement.enabled ? storeConfig.announcement.text : "")
+    : "";
+
+  // Live offers take over the top bar (rotating if several); otherwise the
+  // admin announcement (e.g. free delivery) is shown.
+  const promotions = storeConfig?.promotions ?? [];
+  const [promoIdx, setPromoIdx] = useState(0);
+  useEffect(() => {
+    if (promotions.length < 2) return;
+    const t = setInterval(() => setPromoIdx((i) => (i + 1) % promotions.length), 5000);
+    return () => clearInterval(t);
+  }, [promotions.length]);
+  const activePromo = promotions.length ? promotions[promoIdx % promotions.length] : null;
+
+  // ── Global search ─────────────────────────────────────────────────────────
+  const [searchText, setSearchText] = useState("");
+  const location = useLocation();
+  // Keep the box in sync with the URL (back/forward, links, clearing)
+  useEffect(() => {
+    setSearchText(new URLSearchParams(location.search).get("search") || "");
+  }, [location.search]);
+  const runSearch = (value: string) => {
+    const q = value.trim();
+    if (!q) return;
+    navigate(`/products?search=${encodeURIComponent(q)}`);
+    setMobileMenuOpen(false);
+  };
+
   // Measure real header height and expose as CSS variable used by layout + banner
   useEffect(() => {
     const measure = () => {
@@ -53,8 +86,15 @@ const Header = () => {
       }
     };
     measure();
+    // Re-measure whenever the header itself changes size (logo image load,
+    // categories arriving, wrapping nav) — not just on window resize.
+    const ro = new ResizeObserver(measure);
+    if (headerRef.current) ro.observe(headerRef.current);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   // Hide on scroll-down, reveal on scroll-up
@@ -168,7 +208,20 @@ const Header = () => {
         {/* Top Banner */}
         <div className="topBanner">
           <div className="container d-flex justify-content-between align-items-center">
-            <span>✨ Free Shipping on Orders Above ₹3000</span>
+            {activePromo ? (
+              <NavLink
+                key={activePromo._id}
+                to={`/products?offer=${activePromo._id}`}
+                className="topBanner-promo"
+                title="Shop this offer"
+              >
+                <span className="topBanner-icon">{activePromo.icon || "🎁"}</span> <strong>{activePromo.label}</strong>
+                <span className="d-none d-md-inline"> · {activePromo.title}</span>
+                <span className="topBanner-cta"> Shop now ›</span>
+              </NavLink>
+            ) : (
+              <span>{announcementText}</span>
+            )}
             <Space className="d-none d-sm-flex gap-3">
               <span className="cursor-pointer">
                 EN <DownOutlined style={{ fontSize: 10 }} />
@@ -206,12 +259,20 @@ const Header = () => {
                   size="large"
                   prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
                   placeholder="Search for sarees, churidars, jewellery..."
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  onPressEnter={() => runSearch(searchText)}
+                  allowClear
+                  enterKeyHint="search"
                   className="rounded-pill"
                 />
               </div>
 
               {/* Action icons */}
               <div className="header-actions">
+                <NavLink to="/customer-support" style={{ color: "#45556C" }} title="Help & Support" aria-label="Help and support">
+                  <CustomerServiceOutlined style={{ fontSize: 20 }} />
+                </NavLink>
                 <NavLink to="/wishlist" style={{ color: "#45556C" }}>
                   <Badge count={wishlistCount} color="#f209a2">
                     <HeartOutlined style={{ fontSize: 20 }} />
@@ -287,8 +348,10 @@ const Header = () => {
               <NavLink to="/products?sortBy=newest">
                 <span className="navItem">New Arrivals</span>
               </NavLink>
-              <NavLink to="/customer-support">
-                <span className="navItem">Support</span>
+              <NavLink to="/offers">
+                <span className="navItem nav-promo">
+                  Offers{promotions.length > 0 && <span className="nav-offer-count">{promotions.length}</span>}
+                </span>
               </NavLink>
             </nav>
           </div>
@@ -328,6 +391,11 @@ const Header = () => {
               size="large"
               prefix={<SearchOutlined style={{ color: "#bfbfbf" }} />}
               placeholder="Search sarees, jewellery..."
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  onPressEnter={() => runSearch(searchText)}
+                  allowClear
+                  enterKeyHint="search"
               className="rounded-pill"
             />
           </div>
@@ -434,7 +502,8 @@ const Header = () => {
             {[
               { label: "All Products",  path: "/products" },
               { label: "New Arrivals",  path: "/products?sortBy=newest" },
-              { label: "Support",       path: "/customer-support" },
+              { label: promotions.length ? `Offers (${promotions.length})` : "Offers", path: "/offers" },
+              { label: "Help & Support", path: "/customer-support" },
             ].map((item) => (
               <div
                 key={item.path}

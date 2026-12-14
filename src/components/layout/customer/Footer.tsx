@@ -39,6 +39,9 @@ const Footer: React.FC = () => {
             <h5>Customer Service</h5>
             <ul>
               <li>
+                <Link to="/customer-support">Help & Support</Link>
+              </li>
+              <li>
                 <Link to="/contact-us">Contact Us</Link>
               </li>
               <li>

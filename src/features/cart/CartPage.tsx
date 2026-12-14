@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Card, Typography, Button, Input, Row, Col,
-  Divider, message, Alert, Spin, Tag,
+  Divider, message, Alert, Spin, Tag, Progress,
 } from "antd";
 import { DeleteOutlined, CheckCircleOutlined, CloseCircleOutlined, GiftOutlined } from "@ant-design/icons";
 import { useAppDispatch, useCartSelector } from "../../hooks";
@@ -12,13 +12,15 @@ import { validateCoupon } from "../../services/couponApi";
 import type { AppliedCoupon } from "../../types/coupon";
 import AvailableCoupons from "./AvailableCoupons";
 import { firstImageUrl } from "../../utils/media";
+import { useStoreConfig, shippingFor, amountToFreeShipping } from "../../hooks/useStoreConfig";
 
 const { Title, Text } = Typography;
 
 const CartPage: React.FC = () => {
   const navigate   = useNavigate();
   const dispatch   = useAppDispatch();
-  const { items, subtotal, totalItems, loading, mutating } = useCartSelector();
+  const { items, subtotal, totalItems, loading, mutating, promoDiscount = 0, appliedPromos = [] } = useCartSelector();
+  const storeConfig = useStoreConfig();
 
   const [couponCode, setCouponCode]         = useState("");
   const [couponLoading, setCouponLoading]   = useState(false);
@@ -26,10 +28,15 @@ const CartPage: React.FC = () => {
   const [appliedCoupon, setAppliedCoupon]   = useState<AppliedCoupon | null>(null);
   const [couponsOpen, setCouponsOpen]       = useState(false);
 
-  const shipping     = 0;
-  const tax          = subtotal * 0.08;
+  // Mirrors the server: BOGO first, then coupon; tax on the post-discount amount;
+  // standard delivery free once orderValue reaches the admin threshold.
+  const orderValue   = Math.max(0, subtotal - promoDiscount);
   const couponSaving = appliedCoupon?.discountAmount ?? 0;
-  const total        = subtotal - couponSaving + shipping + tax;
+  const shipping     = shippingFor(storeConfig, "standard", orderValue);
+  const tax          = Math.round(Math.max(0, orderValue - couponSaving) * 0.08);
+  const total        = Math.max(0, orderValue - couponSaving) + shipping + tax;
+  const toFreeShip   = amountToFreeShipping(storeConfig, orderValue);
+  const freeShipAt   = storeConfig?.shipping.freeShippingThreshold ?? 0;
 
   const handleUpdateQty = (variantId: string, val: number) => {
     if (val < 1) return;
@@ -50,7 +57,7 @@ const CartPage: React.FC = () => {
     setCouponLoading(true);
     setCouponError(null);
     try {
-      const result = await validateCoupon(code.trim().toUpperCase(), subtotal);
+      const result = await validateCoupon(code.trim().toUpperCase(), orderValue);
       setAppliedCoupon(result);
       setCouponCode(result.code);
       // Persist to the cart slice so the checkout flow can apply the same coupon.
@@ -150,6 +157,9 @@ const CartPage: React.FC = () => {
                         {v.appliedOffer && (
                           <Tag color="volcano" className="m-0">{v.appliedOffer.title}</Tag>
                         )}
+                        {item.bogoOffer && (
+                          <Tag color="magenta" className="m-0">{item.bogoOffer.icon || "🎁"} {item.bogoOffer.label}</Tag>
+                        )}
                         {v.offerSaving > 0 && (
                           <Text type="success" className="small">
                             Save ₹{v.offerSaving.toLocaleString()}
@@ -158,6 +168,11 @@ const CartPage: React.FC = () => {
                       </div>
 
                       {!v.inStock && <Tag color="warning" className="mt-1">Out of Stock</Tag>}
+                      {(item.freeQty ?? 0) > 0 && (
+                        <Text type="success" className="small d-block mt-1">
+                          {item.bogoOffer?.icon || "🎁"} {item.freeQty} free with {item.bogoOffer?.title || "offer"}
+                        </Text>
+                      )}
 
                       <div className="mt-3">
                         <div className="qty-control">
@@ -265,12 +280,36 @@ const CartPage: React.FC = () => {
                 )}
               </div>
 
+              {/* ── Free-delivery progress ── */}
+              {storeConfig?.shipping.freeShippingEnabled && freeShipAt > 0 && (
+                <div className="mb-4 p-3" style={{ background: toFreeShip > 0 ? "#fff7e6" : "#f6ffed", borderRadius: 8 }}>
+                  <Text className="small d-block mb-1">
+                    {toFreeShip > 0
+                      ? <>Add <strong>₹{toFreeShip.toLocaleString("en-IN")}</strong> more for <strong>FREE delivery</strong></>
+                      : <>🎉 You've unlocked <strong>FREE delivery</strong></>}
+                  </Text>
+                  <Progress
+                    percent={Math.min(100, Math.round((orderValue / freeShipAt) * 100))}
+                    showInfo={false}
+                    size="small"
+                    strokeColor={toFreeShip > 0 ? "#fa8c16" : "#52c41a"}
+                  />
+                </div>
+              )}
+
               {/* ── Price breakdown ── */}
               <div className="price-breakdown">
                 <div className="d-flex justify-content-between mb-2">
                   <Text type="secondary">Subtotal</Text>
                   <Text strong>₹{subtotal.toLocaleString()}</Text>
                 </div>
+
+                {appliedPromos.map((p) => (
+                  <div key={p._id} className="d-flex justify-content-between mb-2">
+                    <Text type="secondary">{p.label}{p.title ? ` · ${p.title}` : ""}</Text>
+                    <Text type="success">− ₹{p.saving.toLocaleString()}</Text>
+                  </div>
+                ))}
 
                 {couponSaving > 0 && (
                   <div className="d-flex justify-content-between mb-2">
@@ -280,27 +319,29 @@ const CartPage: React.FC = () => {
                 )}
 
                 <div className="d-flex justify-content-between mb-2">
-                  <Text type="secondary">Shipping</Text>
-                  <Text type="success">FREE</Text>
+                  <Text type="secondary">Shipping (standard)</Text>
+                  {shipping > 0
+                    ? <Text strong>₹{shipping.toLocaleString()}</Text>
+                    : <Text type="success">FREE</Text>}
                 </div>
                 <div className="d-flex justify-content-between mb-4">
                   <Text type="secondary">Tax (8%)</Text>
-                  <Text strong>₹{tax.toFixed(0)}</Text>
+                  <Text strong>₹{tax.toLocaleString()}</Text>
                 </div>
 
                 <Divider className="my-3" />
 
                 <div className="d-flex justify-content-between mb-4">
                   <Text strong className="fs-6">Total</Text>
-                  <Text strong className="fs-6">₹{Math.max(0, total).toFixed(0)}</Text>
+                  <Text strong className="fs-6">₹{total.toLocaleString()}</Text>
                 </div>
 
-                {couponSaving > 0 && (
+                {couponSaving + promoDiscount > 0 && (
                   <Alert
                     type="success"
                     showIcon
                     className="mb-3"
-                    message={<span>You're saving <strong>₹{couponSaving.toLocaleString()}</strong> on this order!</span>}
+                    message={<span>You're saving <strong>₹{(couponSaving + promoDiscount).toLocaleString()}</strong> on this order!</span>}
                   />
                 )}
 
@@ -319,7 +360,7 @@ const CartPage: React.FC = () => {
       <AvailableCoupons
         open={couponsOpen}
         onClose={() => setCouponsOpen(false)}
-        cartSubtotal={subtotal}
+        cartSubtotal={orderValue}
         appliedCoupon={appliedCoupon}
         onApply={applyCode}
       />

@@ -11,6 +11,7 @@ import Login from "../pages/customer/Login";
 import Register from "../pages/customer/Register";
 import Wishlist from "../features/wishlist/Wishlist";
 import CustomerSupport from "../features/customer-support/CustomerSupport";
+import Offers from "../pages/customer/Offers";
 import MyAccount from "../pages/customer/account";
 import CustomerProfile from "../pages/customer/account/CustomerProfile";
 import AddressBook from "../pages/customer/account/Address";
@@ -37,6 +38,7 @@ export default function AppRoutes() {
         <Route path="products/:slug" element={<ProductDetail />} />
         <Route path="wishlist" element={<Wishlist />} />
         <Route path="customer-support" element={<CustomerSupport />} />
+        <Route path="offers" element={<Offers />} />
         <Route
           path="my-account"
           element={

@@ -70,6 +70,11 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
               {displayVariant.appliedOffer.title}
             </div>
           )}
+          {product.bogoOffer && (
+            <div className="collection-badge" style={{ background: "#7a1030" }}>
+              {product.bogoOffer.icon || "🎁"} {product.bogoOffer.label}
+            </div>
+          )}
           {!displayVariant?.inStock && (
             <div className="collection-badge" style={{ background: "#999" }}>Out of Stock</div>
           )}
