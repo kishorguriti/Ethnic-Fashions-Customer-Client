@@ -22,6 +22,8 @@ export interface Promotion {
   title: string;
   /** Admin-chosen emoji, e.g. 🎄 🪔 🐂 */
   icon: string;
+  /** Uploaded image icon; takes precedence over `icon` */
+  iconUrl?: string;
   type: "bogo" | "percentage" | "flat";
   buyQty?: number;
   getQty?: number;

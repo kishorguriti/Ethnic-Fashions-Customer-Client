@@ -1,4 +1,5 @@
-import { Input, Badge, Space, Dropdown, Row, Col, Drawer, Button } from "antd";
+import { Input, Badge, Space, Dropdown, Drawer, Button } from "antd";
+import OfferIcon from "../../ui/OfferIcon";
 import type { MenuProps } from "antd";
 import {
   SearchOutlined,
@@ -56,12 +57,29 @@ const Header = () => {
   // admin announcement (e.g. free delivery) is shown.
   const promotions = storeConfig?.promotions ?? [];
   const [promoIdx, setPromoIdx] = useState(0);
+  const [promoPaused, setPromoPaused] = useState(false);
+  // Index of the offer currently sliding out; cleared once the slide finishes
+  // so it parks below again (always enters from the bottom, even with 2 offers).
+  const [leavingIdx, setLeavingIdx] = useState<number | null>(null);
   useEffect(() => {
-    if (promotions.length < 2) return;
-    const t = setInterval(() => setPromoIdx((i) => (i + 1) % promotions.length), 5000);
+    // Rotate every 5s; hold while hovered/focused or while the tab is hidden.
+    if (promotions.length < 2 || promoPaused) return;
+    const t = setInterval(() => {
+      if (document.hidden) return;
+      setPromoIdx((i) => {
+        setLeavingIdx(i % promotions.length);
+        return (i + 1) % promotions.length;
+      });
+    }, 6000); // 1.4s slide + ~4.6s readable pause
     return () => clearInterval(t);
-  }, [promotions.length]);
-  const activePromo = promotions.length ? promotions[promoIdx % promotions.length] : null;
+  }, [promotions.length, promoPaused]);
+  useEffect(() => {
+    if (leavingIdx === null) return;
+    const t = setTimeout(() => setLeavingIdx(null), 1500); // > slide duration (1.4s)
+    return () => clearTimeout(t);
+  }, [leavingIdx]);
+  const currentIdx = promotions.length ? promoIdx % promotions.length : 0;
+  const prevIdx = leavingIdx ?? -1;
 
   // ── Global search ─────────────────────────────────────────────────────────
   const [searchText, setSearchText] = useState("");
@@ -168,36 +186,28 @@ const Header = () => {
     const subs = category.subcategories ?? [];
     if (subs.length === 0) return null;
 
-    const colSize = Math.ceil(subs.length / 3);
-    const cols: Category[][] = [];
-    for (let i = 0; i < subs.length; i += colSize) {
-      cols.push(subs.slice(i, i + colSize));
-    }
+    // As many columns as needed (max 3) — no empty columns, panel hugs content.
+    const cols = Math.min(3, subs.length);
 
     return (
       <div className="megaMenuCard">
-        <Row gutter={32}>
-          {cols.map((col, ci) => (
-            <Col span={8} key={ci} className="menuColumn">
-              {col.map((sub) => (
-                <div
-                  key={sub._id}
-                  className="menuItem"
-                  onClick={() => handleSubcategoryClick(sub.slug)}
-                >
-                  {sub.image?.url && (
-                    <img
-                      src={sub.image.url}
-                      alt={sub.name}
-                      className="menuItemThumb"
-                    />
-                  )}
-                  {sub.name}
-                </div>
-              ))}
-            </Col>
+        <div className="megaMenuGrid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(170px, auto))` }}>
+          {subs.map((sub) => (
+            <div
+              key={sub._id}
+              className="menuItem"
+              role="link"
+              tabIndex={0}
+              onClick={() => handleSubcategoryClick(sub.slug)}
+              onKeyDown={(e) => e.key === "Enter" && handleSubcategoryClick(sub.slug)}
+            >
+              {sub.image?.url && (
+                <img src={sub.image.url} alt="" className="menuItemThumb" />
+              )}
+              <span className="menuItemLabel">{sub.name}</span>
+            </div>
           ))}
-        </Row>
+        </div>
       </div>
     );
   };
@@ -208,17 +218,35 @@ const Header = () => {
         {/* Top Banner */}
         <div className="topBanner">
           <div className="container d-flex justify-content-between align-items-center">
-            {activePromo ? (
-              <NavLink
-                key={activePromo._id}
-                to={`/products?offer=${activePromo._id}`}
-                className="topBanner-promo"
-                title="Shop this offer"
+            {promotions.length ? (
+              // All offers are stacked in one line-high window; the active one
+              // drops in from the top while the previous one sinks out the bottom.
+              <div
+                className="promo-ticker"
+                aria-live="polite"
+                onMouseEnter={() => setPromoPaused(true)}
+                onMouseLeave={() => setPromoPaused(false)}
+                onFocus={() => setPromoPaused(true)}
+                onBlur={() => setPromoPaused(false)}
               >
-                <span className="topBanner-icon">{activePromo.icon || "🎁"}</span> <strong>{activePromo.label}</strong>
-                <span className="d-none d-md-inline"> · {activePromo.title}</span>
-                <span className="topBanner-cta"> Shop now ›</span>
-              </NavLink>
+                {promotions.map((p, i) => {
+                  const state = i === currentIdx ? "is-active" : i === prevIdx ? "is-prev" : "is-next";
+                  return (
+                    <NavLink
+                      key={p._id}
+                      to={`/products?offer=${p._id}`}
+                      className={`topBanner-promo promo-slide ${state}`}
+                      title="Shop this offer"
+                      aria-hidden={i !== currentIdx}
+                      tabIndex={i === currentIdx ? 0 : -1}
+                    >
+                      <OfferIcon icon={p.icon} iconUrl={p.iconUrl} className="topBanner-icon" size="1.3em" /> <strong>{p.label}</strong>
+                      <span className="d-none d-md-inline"> · {p.title}</span>
+                      <span className="topBanner-cta"> Shop now ›</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
             ) : (
               <span>{announcementText}</span>
             )}
@@ -331,6 +359,8 @@ const Header = () => {
                     dropdownRender={() => menu}
                     trigger={["hover"]}
                     rootClassName="mega-dropdown-width"
+                    placement="bottomLeft"
+                    autoAdjustOverflow   // shift/flip so the panel stays on screen
                     open={openKey === cat._id}
                     onOpenChange={(flag) => setOpenKey(flag ? cat._id : null)}
                   >

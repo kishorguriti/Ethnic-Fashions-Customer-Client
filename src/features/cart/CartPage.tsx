@@ -1,4 +1,5 @@
 import { colorName } from "../../utils/colorName";
+import OfferIcon from "../../components/ui/OfferIcon";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -158,7 +159,7 @@ const CartPage: React.FC = () => {
                           <Tag color="volcano" className="m-0">{v.appliedOffer.title}</Tag>
                         )}
                         {item.bogoOffer && (
-                          <Tag color="magenta" className="m-0">{item.bogoOffer.icon || "🎁"} {item.bogoOffer.label}</Tag>
+                          <Tag color="magenta" className="m-0"><OfferIcon icon={item.bogoOffer.icon} iconUrl={item.bogoOffer.iconUrl} /> {item.bogoOffer.label}</Tag>
                         )}
                         {v.offerSaving > 0 && (
                           <Text type="success" className="small">
@@ -170,7 +171,7 @@ const CartPage: React.FC = () => {
                       {!v.inStock && <Tag color="warning" className="mt-1">Out of Stock</Tag>}
                       {(item.freeQty ?? 0) > 0 && (
                         <Text type="success" className="small d-block mt-1">
-                          {item.bogoOffer?.icon || "🎁"} {item.freeQty} free with {item.bogoOffer?.title || "offer"}
+                          <OfferIcon icon={item.bogoOffer?.icon} iconUrl={item.bogoOffer?.iconUrl} /> {item.freeQty} free with {item.bogoOffer?.title || "offer"}
                         </Text>
                       )}
 
