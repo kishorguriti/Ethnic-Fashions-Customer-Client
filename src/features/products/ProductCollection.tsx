@@ -21,7 +21,7 @@ const SubcategoryPicker = ({ category, onSelect }: { category: Category; onSelec
         <h1>{category.name}</h1>
         <p>Choose a collection to explore</p>
       </div>
-      <Row gutter={[24, 24]}>
+      <Row gutter={[{ xs: 12, sm: 16, md: 24 }, { xs: 16, sm: 20, md: 24 }]}>
         {subs.map((sub) => (
           <Col xs={12} sm={8} md={6} key={sub._id}>
             <Card
@@ -146,7 +146,7 @@ const ProductCollection = () => {
   if (catLoading && categorySlug) {
     return (
       <div className="container py-5">
-        <Row gutter={[24, 24]}>
+        <Row gutter={[{ xs: 12, sm: 16, md: 24 }, { xs: 16, sm: 20, md: 24 }]}>
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <Col xs={12} sm={8} md={6} key={i}>
               <Skeleton.Image active style={{ width: "100%", height: 180 }} />
@@ -290,18 +290,18 @@ const ProductCollection = () => {
           </div>
 
           {productsLoading ? (
-            <Row gutter={[24, 24]}>
+            <Row gutter={[{ xs: 12, sm: 16, md: 24 }, { xs: 16, sm: 20, md: 24 }]}>
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Col lg={8} sm={12} xs={24} key={i}><Skeleton active /></Col>
+                <Col lg={8} sm={12} xs={12} key={i}><Skeleton active /></Col>
               ))}
             </Row>
           ) : list.length === 0 ? (
             <Empty description="No products found" />
           ) : (
             <>
-              <Row gutter={[24, 24]}>
+              <Row gutter={[{ xs: 12, sm: 16, md: 24 }, { xs: 16, sm: 20, md: 24 }]}>
                 {list.map((product) => (
-                  <Col lg={8} sm={12} xs={24} key={product._id}>
+                  <Col lg={8} sm={12} xs={12} key={product._id}>
                     <ProductCard product={product} />
                   </Col>
                 ))}

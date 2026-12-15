@@ -243,20 +243,7 @@
   }
 }
 
-// ── Feature cards ─────────────────────────────────────────────────────────────
-.feature-card {
-  will-change: transform;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.3s ease,
-              background 0.3s ease !important;
-
-  @media (hover: hover) {
-    &:hover {
-      transform: translate3d(0, -6px, 0) !important;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
-    }
-  }
-}
+// ── Feature cards: see _features.scss (single source of truth) ────────────────
 
 // ── Cart item card entrance ───────────────────────────────────────────────────
 .cart-item-card {

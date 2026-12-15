@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchCategories } from "../../category/categorySlice";
 import type { RootState, AppDispatch } from "../../../store";
+import CategoryWave from "./CategoryWave";
 import EthnicGradientTitle from "../../../assets/svg/Ethnic Fashion.svg";
 
 const OVERLAY =
@@ -19,7 +20,8 @@ const CategoryCards = () => {
     if (tree.length === 0) dispatch(fetchCategories());
   }, [dispatch, tree.length]);
 
-  const topLevel = tree.slice(0, 3); // show first 3 top-level categories
+  // Every active top-level category — the header menu shows only a few.
+  const topLevel = tree;
 
   return (
     <>
@@ -46,42 +48,18 @@ const CategoryCards = () => {
         </p>
       </div>
 
-      <Row gutter={[24, 24]}>
-        {loading
-          ? [1, 2, 3].map((i) => (
-              <Col xs={24} md={8} key={i}>
-                <Skeleton.Image active style={{ width: "100%", height: 430 }} />
-              </Col>
-            ))
-          : topLevel.map((cat) => (
-              <Col xs={24} md={8} key={cat._id}>
-                <Card
-                  hoverable
-                  className="category-card text-white border-0"
-                  style={{
-                    backgroundImage: cat.image?.url
-                      ? `url(${cat.image.url})`
-                      : undefined,
-                    backgroundColor: cat.image?.url ? undefined : "#1a2a6c",
-                    height: "430px",
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }}
-                  onClick={() => navigate(`/products?category=${cat.slug}`)}
-                >
-                  <div
-                    className="overlay"
-                    style={{ background: OVERLAY }}
-                  >
-                    <span className="badge rounded-pill custom-pill-cls mb-2">
-                      {cat.subcategories?.length || 0} Collections
-                    </span>
-                    <h3 className="fw-500 special-font-cls">{cat.name}</h3>
-                  </div>
-                </Card>
-              </Col>
-            ))}
-      </Row>
+      {loading && topLevel.length === 0 ? (
+        <div className="d-flex gap-4 justify-content-center overflow-hidden py-4">
+          {[1, 2, 3].map((i) => (
+            <Skeleton.Image key={i} active style={{ width: 280, height: 380, borderRadius: 20 }} />
+          ))}
+        </div>
+      ) : (
+        <CategoryWave
+          categories={topLevel}
+          onOpen={(slug) => navigate(`/products?category=${slug}`)}
+        />
+      )}
     </>
   );
 };

@@ -74,7 +74,13 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           {product.bogoOffer && (
             <div className="offer-badge offer-badge--bogo" title={product.bogoOffer.title}>
               <OfferIcon icon={product.bogoOffer.icon} iconUrl={product.bogoOffer.iconUrl} className="offer-badge-icon" />
-              <span className="offer-badge-text">{product.bogoOffer.label}</span>
+              <span className="offer-badge-text">
+                {product.bogoOffer.label}
+              </span>
+              {/* Phones: short form so it fits half-width cards */}
+              <span className="offer-badge-short">
+                Buy {product.bogoOffer.buyQty} Get {product.bogoOffer.getQty}
+              </span>
             </div>
           )}
           {!displayVariant?.inStock && (

@@ -59,7 +59,7 @@ const Wishlist: React.FC = () => {
           </Button>
         </div>
       ) : (
-        <div className="row g-3">
+        <div className="row g-2 g-sm-3">
           {items.map((item) => {
             // Only render items with valid product + variant (orphaned ones filtered in slice)
             const v = item.variant!;
@@ -69,7 +69,7 @@ const Wishlist: React.FC = () => {
             const isRemoving   = toggling === v._id;
 
             return (
-              <div className="col-12 col-sm-6 col-lg-4 col-xl-3" key={item._id}>
+              <div className="col-6 col-lg-4 col-xl-3" key={item._id}>
                 <Card
                   className="h-100"
                   bordered={false}

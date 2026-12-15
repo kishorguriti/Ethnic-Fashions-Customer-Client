@@ -182,6 +182,13 @@ const Header = () => {
       ];
 
   // Desktop mega-menu dropdown renderer
+  // Desktop nav holds at most 9 items: 3 static links + 6 category slots.
+  // With more than 6 categories, the 6th slot becomes a "More" dropdown.
+  const NAV_CATEGORY_SLOTS = 6;
+  const overflowing = categories.length > NAV_CATEGORY_SLOTS;
+  const navCategories = overflowing ? categories.slice(0, NAV_CATEGORY_SLOTS - 1) : categories;
+  const moreCategories = overflowing ? categories.slice(NAV_CATEGORY_SLOTS - 1) : [];
+
   const renderSubcategoryMenu = (category: Category) => {
     const subs = category.subcategories ?? [];
     if (subs.length === 0) return null;
@@ -332,12 +339,12 @@ const Header = () => {
             </div>
           </div>
 
-          <span className="nav-links-horizental-line" />
+          <span className="nav-links-horizental-line header-cat-nav-line" />
 
           {/* Category Navigation — desktop only */}
-          <div className="container d-none d-lg-block">
+          <div className="container d-none d-lg-block header-cat-nav">
             <nav className="navLinks">
-              {categories.map((cat) => {
+              {navCategories.map((cat) => {
                 const hasSubs = (cat.subcategories ?? []).length > 0;
                 const menu = renderSubcategoryMenu(cat);
 
@@ -371,6 +378,22 @@ const Header = () => {
                   </Dropdown>
                 );
               })}
+
+              {moreCategories.length > 0 && (
+                <Dropdown
+                  trigger={["hover"]}
+                  placement="bottom"
+                  autoAdjustOverflow
+                  menu={{
+                    items: moreCategories.map((cat) => ({ key: cat.slug, label: cat.name })),
+                    onClick: ({ key }) => navigate(`/products?category=${key}`),
+                  }}
+                >
+                  <span className="navItem">
+                    More <DownOutlined style={{ fontSize: 11 }} className="navlink-down-arrow" />
+                  </span>
+                </Dropdown>
+              )}
 
               <NavLink to="/products">
                 <span className="navItem">All Products</span>

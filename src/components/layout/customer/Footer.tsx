@@ -103,8 +103,8 @@ const Footer: React.FC = () => {
         <p>
           © {currentYear}{" "}
           <span className="brand-name">
-            <span className="purple">Aar</span>
-            <span className="pink">na</span>
+            <span className="brand-primary">Ethnic</span>{" "}
+            <span className="brand-accent">Fashion</span>
           </span>
           . All rights reserved.
         </p>

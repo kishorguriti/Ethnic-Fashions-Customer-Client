@@ -108,15 +108,16 @@
     font-size: 13px;
     color: #888;
 
+    // "Ethnic Fashion" in the logo's burgundy + gold
     .brand-name {
         font-weight: 700;
 
-        .purple {
-            color: #6200ee;
+        .brand-primary {
+            color: #7a1030;
         }
 
-        .pink {
-            color: #ff007a;
+        .brand-accent {
+            color: #b8862f;
         }
     }
 }
