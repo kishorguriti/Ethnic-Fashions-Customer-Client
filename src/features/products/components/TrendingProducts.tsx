@@ -38,15 +38,15 @@ const TrendingProducts: React.FC = () => {
         </Button>
       </div>
 
-      <div className="row g-4">
+      <div className="row g-2 g-sm-3 g-md-4">
         {loading
           ? [1, 2, 3, 4].map((i) => (
-              <div key={i} className="col-12 col-sm-6 col-md-4 col-lg-3">
+              <div key={i} className="col-6 col-md-4 col-lg-3">
                 <Skeleton active />
               </div>
             ))
           : trending.map((product) => (
-              <div key={product._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
+              <div key={product._id} className="col-6 col-md-4 col-lg-3">
                 <ProductCard product={product} />
               </div>
             ))}
