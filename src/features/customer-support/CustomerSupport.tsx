@@ -6,6 +6,7 @@ import {
   EnvironmentOutlined,
   MessageOutlined,
 } from "@ant-design/icons";
+import { useLocation } from "react-router-dom";
 import { getFaqs, type FaqData } from "../../services/faqApi";
 
 const { Panel } = Collapse;
@@ -14,9 +15,20 @@ const CustomerSupport: React.FC = () => {
   const [form] = Form.useForm();
   const [faqData, setFaqData] = useState<FaqData[]>([]);
 
+  const { hash } = useLocation();
+
   useEffect(() => {
     getFaqs().then(setFaqData);
   }, []);
+
+  // Footer "FAQ" links to /customer-support#faq: scroll there once FAQs load
+  useEffect(() => {
+    if (!hash) return;
+    const t = setTimeout(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 150);
+    return () => clearTimeout(t);
+  }, [hash, faqData.length]);
 
   return (
     <div className="support-container container py-5">

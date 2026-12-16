@@ -70,7 +70,7 @@ export interface ProductFilters {
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;
-  sortBy?: "newest" | "price_asc" | "price_desc" | "discount";
+  sortBy?: "newest" | "price_asc" | "price_desc" | "discount" | "trending";
   page?: number;
   limit?: number;
   [key: string]: string | number | boolean | undefined;

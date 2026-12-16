@@ -84,6 +84,7 @@ const Header = () => {
   // ── Global search ─────────────────────────────────────────────────────────
   const [searchText, setSearchText] = useState("");
   const location = useLocation();
+  const hideCategoryNav = location.pathname.startsWith("/checkout");
   // Keep the box in sync with the URL (back/forward, links, clearing)
   useEffect(() => {
     setSearchText(new URLSearchParams(location.search).get("search") || "");
@@ -339,6 +340,9 @@ const Header = () => {
             </div>
           </div>
 
+          {/* Category list is hidden on checkout to keep the customer focused */}
+          {!hideCategoryNav && (
+          <>
           <span className="nav-links-horizental-line header-cat-nav-line" />
 
           {/* Category Navigation — desktop only */}
@@ -408,6 +412,8 @@ const Header = () => {
               </NavLink>
             </nav>
           </div>
+          </>
+          )}
         </header>
       </div>
 

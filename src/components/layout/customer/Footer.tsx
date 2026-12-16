@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Input, Button, Space } from "antd";
 import {
@@ -7,76 +7,74 @@ import {
   TwitterOutlined,
   YoutubeFilled,
 } from "@ant-design/icons";
+import { getVisiblePageSlugs } from "../../../services/staticPageApi";
+
+// `page` = the admin-managed static page behind the link. Links to a page an
+// admin has switched off (Admin → Content → Static Pages) are hidden.
+type FooterLink = { label: string; to: string; page?: string };
+const FOOTER_COLUMNS: { title: string; className: string; links: FooterLink[] }[] = [
+  {
+    title: "Company",
+    className: "col-6 col-md-3",
+    links: [
+      { label: "About Us", to: "/about-us", page: "about-us" },
+      { label: "Careers", to: "/careers", page: "careers" },
+      { label: "Press", to: "/press", page: "press" },
+      { label: "Sustainability", to: "/sustainability", page: "sustainability" },
+    ],
+  },
+  {
+    title: "Customer Service",
+    className: "col-6 col-md-3",
+    links: [
+      { label: "Help & Support", to: "/customer-support" },
+      { label: "Contact Us", to: "/contact-us", page: "contact-us" },
+      { label: "Shipping Info", to: "/shipping", page: "shipping" },
+      { label: "Returns & Refunds", to: "/returns", page: "returns" },
+      { label: "FAQ", to: "/customer-support#faq" },
+    ],
+  },
+  {
+    title: "Legal",
+    className: "col-6 col-md-2",
+    links: [
+      { label: "Privacy Policy", to: "/privacy-policy", page: "privacy-policy" },
+      { label: "Terms & Conditions", to: "/terms", page: "terms" },
+      { label: "Shipping Policy", to: "/shipping", page: "shipping" },
+      { label: "Return & Refund Policy", to: "/returns", page: "returns" },
+      { label: "Cancellation Policy", to: "/cancellation", page: "cancellation" },
+    ],
+  },
+];
 
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
+  // null until loaded (or if it fails) → show every link rather than none
+  const [visible, setVisible] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    getVisiblePageSlugs().then(setVisible);
+  }, []);
 
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="row">
-          {/* Company Column */}
-          <div className="col-6 col-md-3 footer-col">
-            <h5>Company</h5>
-            <ul>
-              <li>
-                <a href="#about">About Us</a>
-              </li>
-              <li>
-                <a href="#careers">Careers</a>
-              </li>
-              <li>
-                <a href="#press">Press</a>
-              </li>
-              <li>
-                <a href="#sustainability">Sustainability</a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Customer Service Column */}
-          <div className="col-6 col-md-3 footer-col">
-            <h5>Customer Service</h5>
-            <ul>
-              <li>
-                <Link to="/customer-support">Help & Support</Link>
-              </li>
-              <li>
-                <Link to="/contact-us">Contact Us</Link>
-              </li>
-              <li>
-                <Link to="/shipping">Shipping Info</Link>
-              </li>
-              <li>
-                <Link to="/returns">Returns & Refunds</Link>
-              </li>
-              <li>
-                <Link to="/customer-support#faq">FAQ</Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal Column */}
-          <div className="col-6 col-md-2 footer-col">
-            <h5>Legal</h5>
-            <ul>
-              <li>
-                <Link to="/privacy-policy">Privacy Policy</Link>
-              </li>
-              <li>
-                <Link to="/terms">Terms & Conditions</Link>
-              </li>
-              <li>
-                <Link to="/shipping">Shipping Policy</Link>
-              </li>
-              <li>
-                <Link to="/returns">Return & Refund Policy</Link>
-              </li>
-              <li>
-                <Link to="/cancellation">Cancellation Policy</Link>
-              </li>
-            </ul>
-          </div>
+          {FOOTER_COLUMNS.map((col) => {
+            const links = col.links.filter((l) => !l.page || !visible || visible.has(l.page));
+            if (!links.length) return null; // every link in this column is switched off
+            return (
+              <div key={col.title} className={`${col.className} footer-col`}>
+                <h5>{col.title}</h5>
+                <ul>
+                  {links.map((l) => (
+                    <li key={l.label}>
+                      <Link to={l.to}>{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
 
           {/* Stay Connected Column */}
           <div className="col-12 col-md-4 footer-col">
