@@ -64,6 +64,10 @@ export default function AppRoutes() {
         <Route path="returns" element={<StaticPage slug="returns" />} />
         <Route path="cancellation" element={<StaticPage slug="cancellation" />} />
         <Route path="contact-us" element={<StaticPage slug="contact-us" />} />
+        <Route path="about-us" element={<StaticPage slug="about-us" />} />
+        <Route path="careers" element={<StaticPage slug="careers" />} />
+        <Route path="press" element={<StaticPage slug="press" />} />
+        <Route path="sustainability" element={<StaticPage slug="sustainability" />} />
       </Route>
       {/* Admin Routes */}
       <Route

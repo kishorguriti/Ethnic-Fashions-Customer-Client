@@ -21,9 +21,9 @@
 
 .premium-fabric-btn,
 .premium-fabric-btn:hover {
-    border: 0.8px solid #E9D4FF !important;
-    background: linear-gradient(90deg, #F3E8FF 0%, #FCE7F3 100%) !important;
-    color: #9810FA !important;
+    border: 0.8px solid rgba(201, 150, 60, 0.5) !important;
+    background: linear-gradient(90deg, #fef6eb 0%, #fbe9ee 100%) !important;
+    color: #7a1030 !important;
     @include basicBtnStyles;
 
 }

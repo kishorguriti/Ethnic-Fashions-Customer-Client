@@ -1,24 +1,27 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Button, Skeleton } from "antd";
 import { Icon } from "@iconify/react";
-import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { fetchProducts } from "../productSlice";
+import { getProducts } from "../../../services/productApi";
+import type { Product } from "../../../types/product";
 import ProductCard from "../ProductCard";
-import type { RootState, AppDispatch } from "../../../store";
 
 const TrendingProducts: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { list, loading } = useSelector((state: RootState) => state.products);
+  // Own data, not the shared product list: that list holds whatever the
+  // customer last browsed (a category, a search) and isn't "trending".
+  const [trending, setTrending] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
+  // Best sellers of the last 30 days (by units sold), topped up with newest.
   useEffect(() => {
-    if (list.length === 0) {
-      dispatch(fetchProducts({ sortBy: "newest", limit: 4 }));
-    }
-  }, [dispatch, list.length]);
-
-  const trending = list.slice(0, 4);
+    let alive = true;
+    getProducts({ sortBy: "trending", limit: 4 })
+      .then((res) => alive && setTrending(res.products.slice(0, 4)))
+      .catch(() => alive && setTrending([]))
+      .finally(() => alive && setLoading(false));
+    return () => { alive = false; };
+  }, []);
 
   return (
     <section className="trending-section">
