@@ -13,6 +13,9 @@ import {
 } from "@ant-design/icons";
 import { getMyOrders, getOrder, cancelOrder, downloadInvoice } from "../../../services/orderApi";
 import type { Order, OrderItem } from "../../../services/orderApi";
+import { getMyReviews, type Review } from "../../../services/reviewApi";
+import ReviewModal from "../../../features/reviews/ReviewModal";
+import { StarFilled, EditOutlined } from "@ant-design/icons";
 import {
   requestReturn, uploadReturnImage, REASON_OPTIONS, type ReturnReason,
 } from "../../../services/returnApi";
@@ -147,6 +150,17 @@ const MyOrders: React.FC = () => {
   const [totalOrders, setTotalOrders] = useState(0);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<Order | null>(null);
+
+  // Reviews: delivered items can be rated; one review per product
+  const [myReviews, setMyReviews] = useState<Record<string, Review>>({});
+  const [reviewTarget, setReviewTarget] = useState<{ _id: string; name: string; image?: string } | null>(null);
+  const loadMyReviews = () =>
+    getMyReviews()
+      .then((list) => setMyReviews(Object.fromEntries(list.map((r) => [typeof r.product === "string" ? r.product : r.product._id, r]))))
+      .catch(() => {});
+  useEffect(() => { loadMyReviews(); }, []);
+  const canReview = (o: Order) =>
+    ["delivered", "return_requested", "return_approved", "return_received", "returned"].includes(o.status);
   const [detailLoading, setDetailLoading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [invoiceLoading, setInvoiceLoading] = useState(false);
@@ -432,6 +446,21 @@ const MyOrders: React.FC = () => {
                   <Text type="secondary" className="small">
                     {it.size ? `Size: ${it.size} · ` : ""}Color: {colorName(it.color)} · Qty: {it.quantity}
                   </Text>
+                  {canReview(detail) && it.product && (
+                    <div className="mt-1">
+                      {myReviews[it.product] ? (
+                        <Button size="small" type="link" className="p-0 order-review-link" icon={<EditOutlined />}
+                          onClick={() => setReviewTarget({ _id: it.product!, name: it.name, image: it.image })}>
+                          You rated {myReviews[it.product].rating}★ · Edit review
+                        </Button>
+                      ) : (
+                        <Button size="small" className="order-review-btn" icon={<StarFilled />}
+                          onClick={() => setReviewTarget({ _id: it.product!, name: it.name, image: it.image })}>
+                          Rate &amp; review
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <Text strong>₹{it.lineTotal.toLocaleString("en-IN")}</Text>
               </div>
@@ -496,6 +525,16 @@ const MyOrders: React.FC = () => {
           </>
         )}
       </Drawer>
+
+      {reviewTarget && (
+        <ReviewModal
+          open={!!reviewTarget}
+          onClose={() => setReviewTarget(null)}
+          product={reviewTarget}
+          existing={myReviews[reviewTarget._id] ?? null}
+          onSaved={() => loadMyReviews()}
+        />
+      )}
 
       <Modal
         open={returnOpen}

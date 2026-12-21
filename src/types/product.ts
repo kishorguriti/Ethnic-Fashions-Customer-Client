@@ -53,6 +53,9 @@ export interface Product {
   variants: ProductVariant[];
   /** Active Buy X Get Y offer for this product, if any */
   bogoOffer?: { _id: string; title: string; icon?: string; iconUrl?: string; buyQty: number; getQty: number; label: string } | null;
+  /** Average of published reviews (0 when none) */
+  ratingAvg?: number;
+  ratingCount?: number;
   createdAt: string;
 }
 
