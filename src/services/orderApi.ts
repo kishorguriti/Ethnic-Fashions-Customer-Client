@@ -153,6 +153,20 @@ export const placeOrder = async (payload: PlaceOrderPayload): Promise<Order> => 
   return order;
 };
 
+/** Downloads the tax invoice PDF for a paid order (streamed by our API). */
+export const downloadInvoice = async (orderId: string): Promise<void> => {
+  const res = await axiosInstance.get(`/invoices/${orderId}/pdf`, { responseType: "blob" });
+  const name = /filename="([^"]+)"/.exec(res.headers["content-disposition"] ?? "")?.[1] ?? "invoice.pdf";
+  const url = URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};
+
 /** Fetches (generating on first request) the tax invoice for a paid order. */
 export const getInvoice = async (
   orderId: string,

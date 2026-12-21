@@ -7,6 +7,7 @@ const initialState: WishlistState = {
   wishlistedIds: [],
   total: 0,
   loading: false,
+  loaded: false,
   toggling: null,
   error: null,
 };
@@ -50,6 +51,7 @@ const wishlistSlice = createSlice({
       .addCase(fetchWishlist.pending, (state) => { state.loading = true; state.error = null; })
       .addCase(fetchWishlist.fulfilled, (state, action) => {
         state.loading = false;
+        state.loaded = true;
         const allItems = action.payload?.items ?? [];
         // Filter out orphaned entries where product or variant was deleted
         const validItems = allItems.filter((i) => i.product !== null && i.variant !== null);
@@ -59,6 +61,7 @@ const wishlistSlice = createSlice({
       })
       .addCase(fetchWishlist.rejected, (state, action) => {
         state.loading = false;
+        state.loaded = true;
         state.error   = action.payload as string;
       })
 

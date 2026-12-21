@@ -170,10 +170,15 @@ const HeroBanner = () => {
 
   if (loading) {
     return (
-      <Skeleton.Image
+      // antd skeletons size to their content by default, so stretch both the
+      // wrapper and the inner block to the full banner width.
+      <Skeleton.Node
         active
+        className="hero-skeleton"
         style={{ width: "100%", height: 500, borderRadius: 0 }}
-      />
+      >
+        <span />
+      </Skeleton.Node>
     );
   }
 

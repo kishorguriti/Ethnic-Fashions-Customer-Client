@@ -1,10 +1,10 @@
 import { colorName } from "../../../utils/colorName";
 import React, { useEffect, useState } from "react";
-import { Card, Typography, Empty, Skeleton, message, Divider, Image, Button } from "antd";
+import { Card, Typography, Empty, Skeleton, message, Divider, Image, Button, Steps } from "antd";
 import { useNavigate } from "react-router-dom";
 import {
   ClockCircleOutlined, CheckCircleOutlined, SyncOutlined,
-  CloseCircleOutlined, InboxOutlined, WalletOutlined,
+  CloseCircleOutlined, InboxOutlined, WalletOutlined, CarOutlined, CalendarOutlined,
 } from "@ant-design/icons";
 import { getMyReturns, type ReturnRecord } from "../../../services/returnApi";
 
@@ -20,7 +20,9 @@ const { Title, Text } = Typography;
  */
 const RETURN_STATUS_META: Record<string, { label: string; icon: React.ReactNode; cls: string }> = {
   pending:    { label: "Under review",      icon: <ClockCircleOutlined />, cls: "rpill-pending" },
-  approved:   { label: "Approved",          icon: <CheckCircleOutlined />, cls: "rpill-approved" },
+  approved:   { label: "Approved · pickup being arranged", icon: <CheckCircleOutlined />, cls: "rpill-approved" },
+  pickup_scheduled: { label: "Pickup scheduled", icon: <CalendarOutlined />, cls: "rpill-processing" },
+  picked_up:  { label: "Picked up",         icon: <CarOutlined />,         cls: "rpill-processing" },
   received:   { label: "Item received",     icon: <InboxOutlined />,       cls: "rpill-approved" },
   processing: { label: "Refund in progress",icon: <SyncOutlined spin />,   cls: "rpill-processing" },
   refunded:   { label: "Refunded",          icon: <WalletOutlined />,      cls: "rpill-refunded" },
@@ -32,6 +34,23 @@ const statusMeta = (s: string) =>
 
 const fmtDate = (d?: string | null) =>
   d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "—";
+
+// Progress tracker: Requested → Approved → Pickup → Picked up → Received → Refunded
+const STEP_ORDER = ["pending", "approved", "pickup_scheduled", "picked_up", "received", "processing", "refunded"];
+const STEP_TITLES = ["Requested", "Approved", "Pickup scheduled", "Picked up", "Received", "Refunded"];
+const stepIndex = (s: string) => {
+  const i = STEP_ORDER.indexOf(s);
+  return i < 0 ? 0 : Math.min(i, 5);  // processing + refunded share the last step
+};
+const stepDate = (r: ReturnRecord, idx: number) => {
+  const key = ["pending", "approved", "pickup_scheduled", "picked_up", "received", "refunded"][idx];
+  if (idx === 0) return r.createdAt;
+  return [...(r.timeline ?? [])].reverse().find((t) => t.status === key)?.at;
+};
+const shortDate = (d?: string | null) =>
+  d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : undefined;
+const pickupDay = (d?: string | null) =>
+  d ? new Date(d).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "";
 
 const money = (n?: number) => `₹${(n ?? 0).toLocaleString("en-IN")}`;
 
@@ -89,6 +108,52 @@ const ReturnRequest: React.FC = () => {
                   <span>{meta.label}</span>
                 </span>
               </div>
+
+              {r.status !== "rejected" && (
+                <Steps
+                  size="small"
+                  className="return-progress mb-3"
+                  responsive
+                  current={stepIndex(r.status)}
+                  status={r.status === "refunded" ? "finish" : "process"}
+                  items={STEP_TITLES.map((title, idx) => ({
+                    title,
+                    description: idx <= stepIndex(r.status) ? shortDate(stepDate(r, idx)) : undefined,
+                  }))}
+                />
+              )}
+
+              {r.status === "approved" && (
+                <div className="return-pickup-box mb-3">
+                  <CalendarOutlined />
+                  <div>
+                    <Text strong className="d-block">We're arranging a pickup</Text>
+                    <Text type="secondary" className="small">
+                      You'll get an email with the pickup date and time slot. Please keep the items packed with their tags.
+                    </Text>
+                  </div>
+                </div>
+              )}
+
+              {(r.status === "pickup_scheduled" || r.status === "picked_up") && r.pickup?.date && (
+                <div className="return-pickup-box mb-3">
+                  {r.status === "picked_up" ? <CarOutlined /> : <CalendarOutlined />}
+                  <div>
+                    <Text strong className="d-block">
+                      {r.status === "picked_up"
+                        ? `Picked up${r.pickup.pickedUpAt ? ` on ${pickupDay(r.pickup.pickedUpAt)}` : ""} — on its way to us`
+                        : `Pickup on ${pickupDay(r.pickup.date)}${r.pickup.slot ? `, ${r.pickup.slot}` : ""}`}
+                    </Text>
+                    <Text type="secondary" className="small d-block">
+                      {[r.pickup.courier, r.pickup.trackingNumber && `AWB ${r.pickup.trackingNumber}`].filter(Boolean).join(" · ") ||
+                        (r.status === "picked_up" ? "We'll process your refund once it arrives." : "Please keep the items packed with their tags.")}
+                    </Text>
+                    {r.pickup.trackingUrl && (
+                      <a href={r.pickup.trackingUrl} target="_blank" rel="noreferrer" className="small">Track pickup →</a>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {!!r.items?.length && (
                 <div className="return-item-lines mb-3">

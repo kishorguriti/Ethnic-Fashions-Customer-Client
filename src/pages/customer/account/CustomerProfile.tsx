@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Form, Input, Button, Card, Row, Col, Typography, Alert, Divider, Avatar, Tag, Upload, message } from "antd";
+import { Form, Input, Button, Card, Row, Col, Typography, Alert, Divider, Avatar, Tag, Upload, Switch, message } from "antd";
 import { UserOutlined, PhoneOutlined, MailOutlined, EditOutlined, SaveOutlined, CameraOutlined, DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { UploadProps } from "antd";
 import { useSelector } from "react-redux";
 import { useAppDispatch } from "../../../hooks";
 import { updateProfile, uploadAvatar, removeAvatar, clearAuthError } from "../../../features/auth/authSlice";
-import { changePasswordApi } from "../../../services/customerApi";
+import { changePasswordApi, getProfile, updateProfileApi } from "../../../services/customerApi";
 import type { RootState } from "../../../store";
 
 const { Title, Text } = Typography;
@@ -215,6 +215,13 @@ const CustomerProfile = () => {
 
       <Divider />
 
+      {/* ── Email Preferences Card ── */}
+      <Card className="profile-card" bordered={false} style={{ borderRadius: 12 }} title="Email Preferences">
+        <EmailPreferences hasEmail={!!user?.email} />
+      </Card>
+
+      <Divider />
+
       {/* ── Change Password Card ── */}
       <Card className="profile-card" bordered={false} style={{ borderRadius: 12 }} title="Change Password">
         <Text type="secondary" className="d-block mb-3 small">
@@ -222,6 +229,48 @@ const CustomerProfile = () => {
         </Text>
         <PasswordForm />
       </Card>
+    </div>
+  );
+};
+
+// Promotional email opt-in. Order updates are always emailed and are not affected.
+const EmailPreferences = ({ hasEmail }: { hasEmail: boolean }) => {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    getProfile()
+      .then((u) => setEnabled(u?.emailMarketing !== false))
+      .catch(() => setEnabled(true));
+  }, []);
+
+  const toggle = async (value: boolean) => {
+    setSaving(true);
+    try {
+      await updateProfileApi({ emailMarketing: value });
+      setEnabled(value);
+      message.success(value ? "You'll receive offers and new arrivals by email" : "Promotional emails turned off");
+    } catch (err: any) {
+      message.error(err.response?.data?.message || "Could not update preference");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="d-flex justify-content-between align-items-center gap-3">
+        <div>
+          <Text strong className="d-block">New arrivals &amp; offers</Text>
+          <Text type="secondary" className="small">
+            Get an email when we launch new products or offers. Order updates are always sent.
+          </Text>
+        </div>
+        <Switch checked={!!enabled} loading={enabled === null || saving} onChange={toggle} />
+      </div>
+      {!hasEmail && (
+        <Alert className="mt-3" type="info" showIcon message="Add an email address above to receive order updates and offers." />
+      )}
     </div>
   );
 };

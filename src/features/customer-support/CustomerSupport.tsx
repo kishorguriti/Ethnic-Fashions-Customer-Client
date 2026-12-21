@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Form, Input, Button, Collapse } from "antd";
+import { Form, Input, Button, Collapse, Skeleton } from "antd";
 import {
   PhoneOutlined,
   MailOutlined,
@@ -8,6 +8,7 @@ import {
 } from "@ant-design/icons";
 import { useLocation } from "react-router-dom";
 import { getFaqs, type FaqData } from "../../services/faqApi";
+import { useStoreConfig } from "../../hooks/useStoreConfig";
 
 const { Panel } = Collapse;
 
@@ -16,6 +17,11 @@ const CustomerSupport: React.FC = () => {
   const [faqData, setFaqData] = useState<FaqData[]>([]);
 
   const { hash } = useLocation();
+  // Contact details come from Admin → Settings → Store Information
+  const store = useStoreConfig();
+  const phone = store?.contactPhone?.trim();
+  const email = store?.contactEmail?.trim();
+  const address = store?.storeAddress?.trim();
 
   useEffect(() => {
     getFaqs().then(setFaqData);
@@ -38,40 +44,49 @@ const CustomerSupport: React.FC = () => {
         {/* Left Column: Get in Touch */}
         <div className="col-lg-4">
           <div className="info-card p-4 mb-4">
-            <h3 className="section-subtitle mb-4">Get in Touch</h3>
-            <div className="contact-item d-flex mb-3">
-              <PhoneOutlined className="icon" />
-              <div>
-                <strong>Phone</strong>
-                <p>
-                  +1 (800) 123-4567
-                  <br />
-                  <span>Mon-Fri, 9am-6pm EST</span>
-                </p>
-              </div>
-            </div>
-            <div className="contact-item d-flex mb-3">
-              <MailOutlined className="icon" />
-              <div>
-                <strong>Email</strong>
-                <p>
-                  support@luxe.com
-                  <br />
-                  <span>We reply within 24 hours</span>
-                </p>
-              </div>
-            </div>
-            <div className="contact-item d-flex">
-              <EnvironmentOutlined className="icon" />
-              <div>
-                <strong>Address</strong>
-                <p>
-                  123 Fashion Avenue
-                  <br />
-                  New York, NY 10001
-                </p>
-              </div>
-            </div>
+            <h3 className="section-subtitle mb-1">Get in Touch</h3>
+            {store?.storeName && <p className="text-muted mb-4">{store.storeName}</p>}
+
+            {!store ? (
+              <Skeleton active paragraph={{ rows: 5 }} title={false} />
+            ) : (
+              <>
+                {phone && (
+                  <div className="contact-item d-flex mb-3">
+                    <PhoneOutlined className="icon" />
+                    <div>
+                      <strong>Phone</strong>
+                      <p><a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></p>
+                    </div>
+                  </div>
+                )}
+                {email && (
+                  <div className="contact-item d-flex mb-3">
+                    <MailOutlined className="icon" />
+                    <div>
+                      <strong>Email</strong>
+                      <p>
+                        <a href={`mailto:${email}`}>{email}</a>
+                        <br />
+                        <span>We reply within 24 hours</span>
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {address && (
+                  <div className="contact-item d-flex">
+                    <EnvironmentOutlined className="icon" />
+                    <div>
+                      <strong>Address</strong>
+                      <p style={{ whiteSpace: "pre-line" }}>{address}</p>
+                    </div>
+                  </div>
+                )}
+                {!phone && !email && !address && (
+                  <p className="text-muted mb-0">Use the form to send us a message and we'll get back to you.</p>
+                )}
+              </>
+            )}
           </div>
           <Button
             type="primary"

@@ -1,5 +1,6 @@
 import { useStoreConfig } from "../../hooks/useStoreConfig";
-import { Row, Col, Select, Switch, Checkbox, Collapse, Skeleton, Empty, Pagination, Card, Drawer, Button } from "antd";
+import { ImageSkeleton, ProductCardSkeleton } from "../../components/ui/LoadingSkeletons";
+import { Row, Col, Select, Switch, Checkbox, Collapse, Empty, Pagination, Card, Drawer, Button } from "antd";
 import { FilterOutlined } from "@ant-design/icons";
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -79,7 +80,7 @@ const ProductCollection = () => {
   const storeConfig = useStoreConfig();
   const promo = storeConfig?.promotions.find((p) => p._id === offerParam);
 
-  const { list, total, pages, loading: productsLoading } = useSelector((state: RootState) => state.products);
+  const { list, total, pages, loading: productsLoading, listLoaded } = useSelector((state: RootState) => state.products);
   const { selected: category, loading: catLoading } = useSelector((state: RootState) => state.categories);
 
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
@@ -149,7 +150,7 @@ const ProductCollection = () => {
         <Row gutter={[{ xs: 12, sm: 16, md: 24 }, { xs: 16, sm: 20, md: 24 }]}>
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <Col xs={12} sm={8} md={6} key={i}>
-              <Skeleton.Image active style={{ width: "100%", height: 180 }} />
+              <ImageSkeleton height={180} />
             </Col>
           ))}
         </Row>
@@ -289,10 +290,10 @@ const ProductCollection = () => {
             </div>
           </div>
 
-          {productsLoading ? (
+          {productsLoading || !listLoaded ? (
             <Row gutter={[{ xs: 12, sm: 16, md: 24 }, { xs: 16, sm: 20, md: 24 }]}>
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Col lg={8} sm={12} xs={12} key={i}><Skeleton active /></Col>
+                <Col lg={8} sm={12} xs={12} key={i}><ProductCardSkeleton /></Col>
               ))}
             </Row>
           ) : list.length === 0 ? (

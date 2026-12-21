@@ -14,13 +14,13 @@ import {
   RightOutlined,
   CustomerServiceOutlined,
 } from "@ant-design/icons";
-const Logo = "/logo.png";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useAppDispatch, useCartSelector, useWishlistSelector } from "../../../hooks";
 import { fetchCategories } from "../../../features/category/categorySlice";
 import { useStoreConfig } from "../../../hooks/useStoreConfig";
+import { useStoreLogo } from "../../../hooks/useStoreLogo";
 import { logoutUser } from "../../../features/auth/authSlice";
 import { resetCart } from "../../../features/cart/cartSlice";
 import { resetWishlist } from "../../../features/wishlist/wishlistSlice";
@@ -49,6 +49,7 @@ const Header = () => {
 
   // Announcement text comes from admin Settings → Shipping
   const storeConfig = useStoreConfig();
+  const Logo = useStoreLogo();
   const announcementText = storeConfig
     ? (storeConfig.announcement.enabled ? storeConfig.announcement.text : "")
     : "";

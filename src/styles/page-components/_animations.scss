@@ -389,3 +389,42 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+// ── Loading skeletons (components/ui/LoadingSkeletons.tsx) ───────────────────
+@keyframes skelShimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+%skel-bg {
+  background: linear-gradient(90deg, #f0ebe5 25%, #faf7f3 45%, #f0ebe5 65%);
+  background-size: 200% 100%;
+  animation: skelShimmer 1.4s ease-in-out infinite;
+}
+
+.img-skeleton {
+  @extend %skel-bg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+
+  .img-skeleton-icon {
+    width: 22%;
+    max-width: 72px;
+    min-width: 28px;
+    color: #dcd3c9;
+  }
+}
+
+.product-card-skeleton {
+  cursor: default !important;
+  pointer-events: none;
+
+  .product-info { gap: 8px; }
+  .skel-line {
+    @extend %skel-bg;
+    height: 12px;
+    border-radius: 6px;
+  }
+}

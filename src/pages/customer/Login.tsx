@@ -5,11 +5,13 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { loginUser } from "../../features/auth/authSlice";
 import type { RootState, AppDispatch } from "../../store";
+import { useStoreLogo } from "../../hooks/useStoreLogo";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[6-9]\d{9}$/;
 
 export default function Login() {
+  const logo = useStoreLogo();
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,7 +39,7 @@ export default function Login() {
     <div className="auth-page">
       <div className="auth-card">
         <aside className="auth-brand">
-          <img src="/logo.png" alt="Ethnic Fashion" />
+          <img src={logo} alt="Ethnic Fashion" />
           <h3>Welcome back</h3>
           <p>Sign in to explore handcrafted sarees, lehengas and jewellery.</p>
           <ul className="auth-perks">

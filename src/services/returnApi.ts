@@ -37,7 +37,17 @@ export interface ReturnRecord {
   type: "return" | "exchange";
   amount: number;
   // 'received' is a real backend state that was missing from this union.
-  status: "pending" | "approved" | "received" | "rejected" | "processing" | "refunded";
+  status: "pending" | "approved" | "pickup_scheduled" | "picked_up" | "received" | "rejected" | "processing" | "refunded";
+  /** Reverse pickup, set by the store once scheduled */
+  pickup?: {
+    date?: string | null;
+    slot?: string;
+    courier?: string;
+    trackingNumber?: string;
+    trackingUrl?: string;
+    pickedUpAt?: string | null;
+  };
+  timeline?: { status: string; note?: string; at: string }[];
   items?: ReturnRecordItem[];
   customerImages?: string[];
   refund?: { method?: string; amount?: number; at?: string | null };

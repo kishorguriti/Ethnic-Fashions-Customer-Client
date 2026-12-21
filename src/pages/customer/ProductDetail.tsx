@@ -1,4 +1,5 @@
 import { colorName } from "../../utils/colorName";
+import { ImageSkeleton } from "../../components/ui/LoadingSkeletons";
 import OfferIcon from "../../components/ui/OfferIcon";
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -26,7 +27,7 @@ const ProductDetail = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { selected: product, loading, error } = useSelector((state: RootState) => state.products);
+  const { selected: product, detailStatus, detailNotFound, detailError } = useSelector((state: RootState) => state.products);
   const { user }                              = useAuthSelector();
   const { wishlistedIds, toggling }           = useWishlistSelector();
 
@@ -136,18 +137,31 @@ const ProductDetail = () => {
       .catch((err: string) => message.error(err || "Wishlist action failed"));
   };
 
-  if (loading) {
+  // Skeleton until the request has actually finished — including the very first
+  // render before it starts — so "not found" never flashes while loading.
+  if (detailStatus === "idle" || detailStatus === "loading" || (detailStatus === "succeeded" && !product)) {
     return (
       <div className="container py-5">
         <Row gutter={40}>
-          <Col lg={12} xs={24}><Skeleton.Image active style={{ width: "100%", height: 480 }} /></Col>
+          <Col lg={12} xs={24}><ImageSkeleton aspectRatio="1 / 1.15" style={{ maxHeight: 560 }} /></Col>
           <Col lg={12} xs={24}><Skeleton active paragraph={{ rows: 10 }} /></Col>
         </Row>
       </div>
     );
   }
 
-  if (error || !product) {
+  if (detailStatus === "failed" && !detailNotFound) {
+    return (
+      <Result
+        status="warning"
+        title="Couldn't load this product"
+        subTitle={detailError}
+        extra={<Button type="primary" onClick={() => slug && dispatch(fetchProductBySlug(slug))}>Try again</Button>}
+      />
+    );
+  }
+
+  if (!product) {
     return (
       <Result
         status="404"

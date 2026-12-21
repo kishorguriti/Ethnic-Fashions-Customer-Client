@@ -43,3 +43,33 @@ $font-family-sans: 'Inter', sans-serif;
         }
     }
 }
+// ── Wishlist cards: equal height, button pinned to the bottom, soft shadow ──
+.wishlist-card.ant-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+
+  &:hover { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.12); }
+
+  .ant-card-body { flex: 1 1 auto; }
+  .ant-card-actions { margin-top: auto; }
+
+  // Same name height on every card (2 lines max)
+  .wishlist-card-name {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.8em;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 575px) {
+    .ant-card-body { padding: 12px; }
+    .ant-card-actions > li { margin: 8px 0; }
+    .ant-card-actions .ant-btn { font-size: 13px; padding: 4px 10px; }
+  }
+}

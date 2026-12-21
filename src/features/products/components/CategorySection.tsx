@@ -1,6 +1,7 @@
 import { useEffect } from "react";
+import { ImageSkeleton } from "../../../components/ui/LoadingSkeletons";
 import { Icon } from "@iconify/react";
-import { Row, Col, Card, Button, Skeleton } from "antd";
+import { Row, Col, Card, Button } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchCategories } from "../../category/categorySlice";
@@ -51,7 +52,7 @@ const CategoryCards = () => {
       {loading && topLevel.length === 0 ? (
         <div className="d-flex gap-4 justify-content-center overflow-hidden py-4">
           {[1, 2, 3].map((i) => (
-            <Skeleton.Image key={i} active style={{ width: 280, height: 380, borderRadius: 20 }} />
+            <ImageSkeleton key={i} height={380} radius={20} style={{ width: 280, flexShrink: 0 }} />
           ))}
         </div>
       ) : (
