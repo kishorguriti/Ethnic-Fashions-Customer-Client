@@ -111,6 +111,7 @@ $mo-muted: #6b7280;
 // ─── Tracking ───────────────────────────────────────────────────────────────
 .order-tracking {
   display: flex;
+  flex-wrap: wrap; // lets the ETA banner drop onto its own row below the steps
   align-items: flex-start;
   gap: 0;
   padding: 16px 4px 4px;
@@ -127,7 +128,7 @@ $mo-muted: #6b7280;
   }
 
   .track-step {
-    flex: 1;
+    flex: 1 1 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -213,6 +214,7 @@ $mo-muted: #6b7280;
   border: 1px solid #a5f3fc;
   color: #0e7490;
   font-size: 0.8rem;
+  flex: 0 0 100%;
   width: 100%;
 }
 

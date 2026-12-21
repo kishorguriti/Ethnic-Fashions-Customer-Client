@@ -228,3 +228,16 @@
     }
   }
 }
+
+// ── Hero loading skeleton: fill the full banner width ────────────────────────
+.ant-skeleton.ant-skeleton-element.hero-skeleton,
+.hero-skeleton .ant-skeleton-node,
+.hero-skeleton .ant-skeleton-image {
+  display: block !important;
+  width: 100% !important;
+}
+.hero-skeleton .ant-skeleton-node { height: 500px !important; border-radius: 0 !important; }
+
+@media (max-width: 767px) {
+  .hero-skeleton .ant-skeleton-node { height: 260px !important; }
+}

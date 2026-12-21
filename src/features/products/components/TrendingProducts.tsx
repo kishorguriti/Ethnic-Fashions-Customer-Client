@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Button, Skeleton } from "antd";
+import { ProductCardSkeleton } from "../../../components/ui/LoadingSkeletons";
+import { Button } from "antd";
 import { Icon } from "@iconify/react";
 import { useNavigate } from "react-router-dom";
 import { getProducts } from "../../../services/productApi";
@@ -45,7 +46,7 @@ const TrendingProducts: React.FC = () => {
         {loading
           ? [1, 2, 3, 4].map((i) => (
               <div key={i} className="col-6 col-md-4 col-lg-3">
-                <Skeleton active />
+                <ProductCardSkeleton />
               </div>
             ))
           : trending.map((product) => (

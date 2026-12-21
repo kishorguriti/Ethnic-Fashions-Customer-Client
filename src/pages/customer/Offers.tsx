@@ -1,7 +1,8 @@
 import React from "react";
+import { ImageSkeleton } from "../../components/ui/LoadingSkeletons";
 import OfferIcon from "../../components/ui/OfferIcon";
 import { useNavigate } from "react-router-dom";
-import { Button, Skeleton } from "antd";
+import { Button } from "antd";
 import { GiftOutlined, ClockCircleOutlined, ArrowRightOutlined } from "@ant-design/icons";
 
 import { useStoreConfig } from "../../hooks/useStoreConfig";
@@ -17,13 +18,29 @@ const endsText = (iso: string) => {
 
 const OfferCard: React.FC<{ p: Promotion }> = ({ p }) => {
   const navigate = useNavigate();
+  const bgType = p.bgType || "default";
+  const isVideo = bgType === "video" && !!p.bgVideoUrl;
+  const isImage = bgType === "image" && !!p.bgImageUrl;
+  const style: React.CSSProperties = {
+    color: p.textColor || "#fff",
+    ...(bgType === "color" && p.bgColor ? { background: p.bgColor } : {}),
+    ...(isImage ? { backgroundImage: `url(${p.bgImageUrl})`, backgroundSize: "cover", backgroundPosition: "center" } : {}),
+    ...(isVideo ? { background: "#000" } : {}),
+  };
   return (
-    <div className="offer-card" onClick={() => navigate(`/products?offer=${p._id}`)} role="link" tabIndex={0}
+    <div className={`offer-card${isImage || isVideo ? " offer-card--media" : ""}`} style={style} onClick={() => navigate(`/products?offer=${p._id}`)} role="link" tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && navigate(`/products?offer=${p._id}`)}>
-      <div className="offer-card-ribbon">{p.type === "bogo" ? "Buy X Get Y" : "Discount"}</div>
-      <span className="offer-card-icon" aria-hidden>
-        <OfferIcon icon={p.icon} iconUrl={p.iconUrl} size={p.iconUrl ? 40 : 32} />
-      </span>
+      {isVideo && (
+        <video className="offer-card-bg-video" src={p.bgVideoUrl} autoPlay muted loop playsInline aria-hidden />
+      )}
+      {(isImage || isVideo) && (
+        <div className="offer-card-overlay" style={{ opacity: p.overlayOpacity ?? 0.35 }} aria-hidden />
+      )}
+      {(p.iconUrl || p.icon !== "") && (
+        <span className="offer-card-icon" aria-hidden>
+          <OfferIcon icon={p.icon} iconUrl={p.iconUrl} size={p.iconUrl ? 40 : 32} />
+        </span>
+      )}
       <h3 className="offer-card-label">{p.label}</h3>
       <p className="offer-card-title">{p.title}</p>
       <p className="offer-card-scope">{p.scope}</p>
@@ -50,7 +67,7 @@ const Offers: React.FC = () => {
 
       {!config ? (
         <div className="offers-grid">
-          {[1, 2, 3].map((i) => <Skeleton.Node key={i} active style={{ width: "100%", height: 220 }} />)}
+          {[1, 2, 3].map((i) => <ImageSkeleton key={i} height={220} radius={16} />)}
         </div>
       ) : promos.length ? (
         <div className="offers-grid">

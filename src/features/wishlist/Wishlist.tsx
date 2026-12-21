@@ -13,7 +13,7 @@ const { Text, Title } = Typography;
 const Wishlist: React.FC = () => {
   const navigate  = useNavigate();
   const dispatch  = useAppDispatch();
-  const { items, total, loading, toggling } = useWishlistSelector();
+  const { items, total, loading, loaded, toggling } = useWishlistSelector();
 
   // Always fetch fresh data when the page is opened
   useEffect(() => {
@@ -32,7 +32,8 @@ const Wishlist: React.FC = () => {
       .catch((err: string) => message.error(err || "Failed to add to cart"));
   };
 
-  if (loading) {
+  // Spinner until the first fetch finishes, so "empty" never flashes while loading
+  if (loading || !loaded) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ minHeight: 400 }}>
         <Spin size="large" />
@@ -71,7 +72,7 @@ const Wishlist: React.FC = () => {
             return (
               <div className="col-6 col-lg-4 col-xl-3" key={item._id}>
                 <Card
-                  className="h-100"
+                  className="h-100 wishlist-card"
                   bordered={false}
                   cover={
                     <div style={{ position: "relative" }}>
@@ -84,7 +85,11 @@ const Wishlist: React.FC = () => {
                       {hasDiscount && (
                         <div
                           className="discount-badge"
-                          style={{ position: "absolute", top: 8, left: 8 }}
+                          style={{
+                            position: "absolute", top: 8, left: 8, color: "#fff",
+                            background: "linear-gradient(90deg, #ff0055, #ff00aa)",
+                            padding: "4px 12px", borderRadius: 20, fontSize: 11, fontWeight: 700,
+                          }}
                         >
                           {v.discount}% OFF
                         </div>
@@ -115,7 +120,7 @@ const Wishlist: React.FC = () => {
                     className="cursor-pointer"
                     onClick={() => navigate(`/products/${p.slug}`)}
                   >
-                    <Text strong className="d-block" style={{ fontSize: 14 }}>
+                    <Text strong className="d-block wishlist-card-name" style={{ fontSize: 14 }}>
                       {p.name}
                     </Text>
                     <Text type="secondary" className="small d-block mb-1">

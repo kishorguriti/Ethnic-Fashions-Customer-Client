@@ -8,7 +8,7 @@ export const getProfile = async () => {
   return res.data.data.user;
 };
 
-export const updateProfileApi = async (data: { name?: string; email?: string }) => {
+export const updateProfileApi = async (data: { name?: string; email?: string; emailMarketing?: boolean }) => {
   const res = await axiosInstance.patch("/customer/profile", data);
   return res.data.data.user;
 };

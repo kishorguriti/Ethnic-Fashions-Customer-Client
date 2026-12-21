@@ -11,7 +11,7 @@ import {
   HomeOutlined, CloseCircleOutlined, RollbackOutlined, FileDoneOutlined,
   PlusOutlined, DownloadOutlined,
 } from "@ant-design/icons";
-import { getMyOrders, getOrder, cancelOrder, getInvoice } from "../../../services/orderApi";
+import { getMyOrders, getOrder, cancelOrder, downloadInvoice } from "../../../services/orderApi";
 import type { Order, OrderItem } from "../../../services/orderApi";
 import {
   requestReturn, uploadReturnImage, REASON_OPTIONS, type ReturnReason,
@@ -144,6 +144,7 @@ const OrderTracking: React.FC<{ order: Order }> = ({ order }) => {
 
 const MyOrders: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [totalOrders, setTotalOrders] = useState(0);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<Order | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -194,7 +195,7 @@ const MyOrders: React.FC = () => {
   const load = () => {
     setLoading(true);
     getMyOrders({ limit: 50 })
-      .then((res) => setOrders(res.orders))
+      .then((res) => { setOrders(res.orders); setTotalOrders(res.total ?? res.orders.length); })
       .catch((err: any) => message.error(err.response?.data?.message || "Failed to load orders"))
       .finally(() => setLoading(false));
   };
@@ -231,10 +232,12 @@ const MyOrders: React.FC = () => {
   const handleInvoice = async (id: string) => {
     setInvoiceLoading(true);
     try {
-      const invoice = await getInvoice(id);
-      window.open(invoice.url, "_blank", "noopener");
+      await downloadInvoice(id);
     } catch (err: any) {
-      message.error(err.response?.data?.message || "Invoice is not available yet");
+      // Error bodies arrive as a Blob because of responseType: "blob"
+      let msg: string | undefined;
+      try { msg = JSON.parse(await err.response?.data?.text?.())?.message; } catch { /* not JSON */ }
+      message.error(msg || "Invoice is not available yet");
     } finally {
       setInvoiceLoading(false);
     }
@@ -322,16 +325,19 @@ const MyOrders: React.FC = () => {
   return (
     <Card className="orders-container-card" variant="borderless">
       <div className="orders-head d-flex justify-content-between align-items-center mb-4">
-        <Title level={3} className="section-title m-0">My Orders</Title>
-        {!loading && orders.length > 0 && (
-          <Text type="secondary" className="small">{orders.length} order{orders.length === 1 ? "" : "s"}</Text>
+        <div>
+          <Title level={3} className="section-title m-0">My Orders</Title>
+          <Text type="secondary" className="small">Showing orders from the last 6 months</Text>
+        </div>
+        {!loading && totalOrders > 0 && (
+          <Text type="secondary" className="small">{totalOrders} order{totalOrders === 1 ? "" : "s"}</Text>
         )}
       </div>
 
       {loading ? (
         <Skeleton active paragraph={{ rows: 6 }} />
       ) : orders.length === 0 ? (
-        <Empty description="You haven't placed any orders yet" />
+        <Empty description="No orders found in the last 6 months" />
       ) : (
         orders.map((order) => (
           <Card key={order._id} className="order-item-card mb-4" variant="outlined">

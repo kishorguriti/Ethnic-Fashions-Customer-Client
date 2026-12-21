@@ -37,6 +37,8 @@ export interface WishlistState {
   wishlistedIds: string[];
   total: number;
   loading: boolean;
+  /** True once the first fetch has finished (success or error). */
+  loaded: boolean;
   // Tracks which variantId is currently being toggled to prevent double-clicks
   toggling: string | null;
   error: string | null;

@@ -6,6 +6,8 @@ export interface StoreConfig {
   logoUrl?: string;
   contactEmail?: string;
   contactPhone?: string;
+  /** Store address from Admin → Settings (may contain line breaks) */
+  storeAddress?: string;
   shipping: {
     freeShippingEnabled: boolean;
     freeShippingThreshold: number;
@@ -33,6 +35,13 @@ export interface Promotion {
   /** e.g. "On 3 selected products", "On Sarees", "On everything" */
   scope: string;
   categorySlug?: string;
+  /** Card background set in admin: brand gradient, plain colour, image or video */
+  bgType?: "default" | "color" | "image" | "video";
+  bgColor?: string;
+  bgImageUrl?: string;
+  bgVideoUrl?: string;
+  textColor?: string;
+  overlayOpacity?: number;
 }
 
 export const getStoreConfig = async (): Promise<StoreConfig> => {

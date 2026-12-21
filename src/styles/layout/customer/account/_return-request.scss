@@ -88,3 +88,21 @@ $rr-muted: #6b7280;
     .return-footer { gap: 12px; }
   }
 }
+
+// ── Return progress + pickup details (My Returns) ────────────────────────────
+.return-progress {
+  .ant-steps-item-title { font-size: 12px !important; }
+  .ant-steps-item-description { font-size: 11px !important; }
+}
+
+.return-pickup-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff8ec;
+  border: 1px solid #f3d9a4;
+
+  > .anticon { font-size: 20px; color: #c9963c; margin-top: 2px; }
+}
