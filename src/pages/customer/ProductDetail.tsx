@@ -1,4 +1,6 @@
 import { colorName } from "../../utils/colorName";
+import ProductReviews from "../../features/reviews/ProductReviews";
+import { firstImageUrl } from "../../utils/media";
 import { ImageSkeleton } from "../../components/ui/LoadingSkeletons";
 import OfferIcon from "../../components/ui/OfferIcon";
 import { useEffect, useState, useMemo } from "react";
@@ -417,6 +419,12 @@ const ProductDetail = () => {
           </div>
         </Col>
       </Row>
+
+      <ProductReviews
+        productId={product._id}
+        productName={product.name}
+        productImage={firstImageUrl(media)}
+      />
     </div>
   );
 };

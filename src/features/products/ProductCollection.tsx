@@ -313,7 +313,12 @@ const ProductCollection = () => {
                     current={page}
                     total={total}
                     pageSize={12}
-                    onChange={(p) => setPage(p)}
+                    onChange={(p) => {
+                      setPage(p);
+                      // New page → back to the top (otherwise mobile is left at the footer
+                      // while the grid briefly shrinks to the loading skeleton)
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
                     showSizeChanger={false}
                   />
                 </div>

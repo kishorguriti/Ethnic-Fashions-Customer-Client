@@ -119,8 +119,12 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           ))}
         </div>
         <div className="title special-font-cls fw-500">{product.name}</div>
-        <Rate disabled defaultValue={0} style={{ fontSize: 12, marginBottom: 8 }} />
-        <span style={{ color: "#999", fontSize: 12, marginLeft: 4 }}>(0)</span>
+        <div className="product-card-rating">
+          <Rate disabled allowHalf value={Math.round((product.ratingAvg ?? 0) * 2) / 2} style={{ fontSize: 12 }} />
+          <span className="product-card-rating-count">
+            {product.ratingCount ? `${(product.ratingAvg ?? 0).toFixed(1)} (${product.ratingCount})` : "No reviews"}
+          </span>
+        </div>
 
         {displayVariant && (
           <div className="price-section">

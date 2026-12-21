@@ -10,6 +10,7 @@ export interface PlaceOrderPayload {
 }
 
 export interface OrderItem {
+  product?: string; // product id — used to review the product
   variant?: string; // variant id — needed to reference the line in a return request
   name: string;
   sku?: string;
