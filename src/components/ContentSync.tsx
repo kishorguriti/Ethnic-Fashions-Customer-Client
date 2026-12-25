@@ -34,9 +34,12 @@ const ContentSync = () => {
   const dispatch = useAppDispatch();
 
   // Subscribing here keeps the core content loaded and live on every page.
+  // Categories and store config may have been seeded from localStorage
+  // (contentPersist.ts) for an instant header; refetch them on load so the
+  // saved copy is replaced with fresh data straight away.
   useGetBannersQuery();
-  useGetCategoriesQuery();
-  useGetStoreConfigQuery();
+  useGetCategoriesQuery(undefined, { refetchOnMountOrArgChange: true });
+  useGetStoreConfigQuery(undefined, { refetchOnMountOrArgChange: true });
   useGetVisiblePageSlugsQuery();
 
   useEffect(() => {

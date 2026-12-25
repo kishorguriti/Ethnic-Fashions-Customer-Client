@@ -15,10 +15,14 @@ import ContentSync from "./components/ContentSync";
 import { ConfigProvider } from "antd";
 import { Provider } from "react-redux";
 import { store } from "./store";
+import { setupContentPersistence } from "./services/contentPersist";
 import { BrowserRouter } from "react-router-dom";
 import "antd/dist/reset.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./styles/index.scss";
+
+// Instant header on reload: seed categories/store config from the last visit
+setupContentPersistence(store);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
