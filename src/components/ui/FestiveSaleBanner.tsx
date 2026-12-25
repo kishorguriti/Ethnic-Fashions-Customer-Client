@@ -2,7 +2,7 @@ import React from "react";
 import { Button, Carousel } from "antd";
 import { ArrowRightOutlined, StarFilled, ShoppingOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { useAppSelector } from "../../hooks";
+import { useGetBannersQuery } from "../../services/contentApi";
 import type { Banner } from "../../types/banner";
 
 // ── API-driven promotional banner ─────────────────────────────────────────────
@@ -146,7 +146,7 @@ const FallbackPromo = () => {
 
 // ── Main export ───────────────────────────────────────────────────────────────
 const FestiveSaleBanner: React.FC = () => {
-  const promotional = useAppSelector((s) => s.banners.promotional);
+  const promotional = useGetBannersQuery().data?.promotional ?? [];
 
   if (!promotional.length) return <FallbackPromo />;
 

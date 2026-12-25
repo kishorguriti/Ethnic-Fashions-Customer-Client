@@ -1,11 +1,8 @@
-import { useEffect } from "react";
 import { ImageSkeleton } from "../../../components/ui/LoadingSkeletons";
 import { Icon } from "@iconify/react";
 import { Row, Col, Card, Button } from "antd";
-import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { fetchCategories } from "../../category/categorySlice";
-import type { RootState, AppDispatch } from "../../../store";
+import { useGetCategoriesQuery } from "../../../services/contentApi";
 import CategoryWave from "./CategoryWave";
 import EthnicGradientTitle from "../../../assets/svg/Ethnic Fashion.svg";
 
@@ -13,13 +10,9 @@ const OVERLAY =
   "linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.75) 100%)";
 
 const CategoryCards = () => {
-  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { tree, loading } = useSelector((state: RootState) => state.categories);
-
-  useEffect(() => {
-    if (tree.length === 0) dispatch(fetchCategories());
-  }, [dispatch, tree.length]);
+  // Cached; skeleton only on the very first load
+  const { data: tree = [], isLoading: loading } = useGetCategoriesQuery();
 
   // Every active top-level category — the header menu shows only a few.
   const topLevel = tree;

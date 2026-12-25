@@ -1,9 +1,7 @@
-import { useEffect } from "react";
 import { Button, Carousel, Skeleton } from "antd";
 import { ArrowRightOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../hooks";
-import { fetchAllBanners } from "../../features/banners/bannerSlice";
+import { useGetBannersQuery } from "../../services/contentApi";
 import type { Banner } from "../../types/banner";
 
 // ── Fallback shown before banners load or if none are seeded ─────────────────
@@ -161,14 +159,11 @@ const HeroSlide = ({ banner }: { banner: Banner }) => {
 
 // ── Main component ────────────────────────────────────────────────────────────
 const HeroBanner = () => {
-  const dispatch = useAppDispatch();
-  const { hero, loading } = useAppSelector((s) => s.banners);
+  // Served from cache; the skeleton shows only on the very first load.
+  const { data, isLoading } = useGetBannersQuery();
+  const hero = data?.hero ?? [];
 
-  useEffect(() => {
-    dispatch(fetchAllBanners());
-  }, [dispatch]);
-
-  if (loading) {
+  if (isLoading) {
     return (
       // antd skeletons size to their content by default, so stretch both the
       // wrapper and the inner block to the full banner width.
