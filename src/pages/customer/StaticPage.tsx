@@ -1,23 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Spin } from "antd";
-import { getStaticPageBySlug, type StaticPageData } from "../../services/staticPageApi";
+import { useGetStaticPageQuery } from "../../services/contentApi";
 
 interface StaticPageProps {
   slug: string;
 }
 
 export default function StaticPage({ slug }: StaticPageProps) {
-  const [page, setPage] = useState<StaticPageData | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Cached per slug: revisiting a page is instant; refreshed when an admin edits pages.
+  const { currentData, isFetching } = useGetStaticPageQuery(slug);
+  const page = currentData ?? null;
+  const loading = currentData === undefined && isFetching;
 
   useEffect(() => {
-    setLoading(true);
-    getStaticPageBySlug(slug).then((data) => {
-      setPage(data);
-      setLoading(false);
-      document.title = data?.metaTitle || data?.title || "Page Not Available";
-    });
-  }, [slug]);
+    if (!loading) document.title = page?.metaTitle || page?.title || "Page Not Available";
+  }, [page, loading]);
 
   if (loading) {
     return (

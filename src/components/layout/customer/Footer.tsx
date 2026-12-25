@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Input, Button, Space } from "antd";
 import {
@@ -7,7 +7,7 @@ import {
   TwitterOutlined,
   YoutubeFilled,
 } from "@ant-design/icons";
-import { getVisiblePageSlugs } from "../../../services/staticPageApi";
+import { useGetVisiblePageSlugsQuery } from "../../../services/contentApi";
 
 // `page` = the admin-managed static page behind the link. Links to a page an
 // admin has switched off (Admin → Content → Static Pages) are hidden.
@@ -50,10 +50,8 @@ const FOOTER_COLUMNS: { title: string; className: string; links: FooterLink[] }[
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
   // null until loaded (or if it fails) → show every link rather than none
-  const [visible, setVisible] = useState<Set<string> | null>(null);
-  useEffect(() => {
-    getVisiblePageSlugs().then(setVisible);
-  }, []);
+  const { data: visibleSlugs } = useGetVisiblePageSlugsQuery();
+  const visible = useMemo(() => (visibleSlugs ? new Set(visibleSlugs) : null), [visibleSlugs]);
 
   return (
     <footer className="site-footer">

@@ -6,7 +6,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProducts } from "./productSlice";
-import { fetchCategoryBySlug, clearSelected } from "../category/categorySlice";
+import { useGetCategoryBySlugQuery } from "../../services/contentApi";
 import ProductCard from "./ProductCard";
 import type { RootState, AppDispatch } from "../../store";
 import type { ProductFilters } from "../../types/product";
@@ -81,7 +81,12 @@ const ProductCollection = () => {
   const promo = storeConfig?.promotions.find((p) => p._id === offerParam);
 
   const { list, total, pages, loading: productsLoading, listLoaded } = useSelector((state: RootState) => state.products);
-  const { selected: category, loading: catLoading } = useSelector((state: RootState) => state.categories);
+  // Category details (top-level vs subcategory, filters). Cached per slug, so
+  // revisiting a category is instant. currentData is only ever this slug's data.
+  const { currentData: categoryData, isLoading: catLoading } = useGetCategoryBySlugQuery(categorySlug, {
+    skip: !categorySlug,
+  });
+  const category = categorySlug ? categoryData ?? null : null;
 
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -94,13 +99,7 @@ const ProductCollection = () => {
     setSelectedFilters({});
     setInStockOnly(false);
     setPage(1);
-    dispatch(clearSelected());
-  }, [categorySlug, searchQuery, offerParam, dispatch]);
-
-  // Fetch category details to know if it's top-level or a subcategory
-  useEffect(() => {
-    if (categorySlug) dispatch(fetchCategoryBySlug(categorySlug));
-  }, [categorySlug, dispatch]);
+  }, [categorySlug, searchQuery, offerParam]);
 
   // Determine if the selected category is top-level (has subcategories, no parent)
   const isTopLevel =

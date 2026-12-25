@@ -11,6 +11,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import ContentSync from "./components/ContentSync";
 import { ConfigProvider } from "antd";
 import { Provider } from "react-redux";
 import { store } from "./store";
@@ -32,6 +33,8 @@ createRoot(document.getElementById("root")!).render(
     >
       <Provider store={store}>
         <BrowserRouter>
+          {/* Keeps cached storefront content fresh in the background */}
+          <ContentSync />
           <App />
         </BrowserRouter>
       </Provider>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Form, Input, Button, Collapse, Skeleton } from "antd";
 import {
   PhoneOutlined,
@@ -7,14 +7,14 @@ import {
   MessageOutlined,
 } from "@ant-design/icons";
 import { useLocation } from "react-router-dom";
-import { getFaqs, type FaqData } from "../../services/faqApi";
+import { useGetFaqsQuery } from "../../services/contentApi";
 import { useStoreConfig } from "../../hooks/useStoreConfig";
 
 const { Panel } = Collapse;
 
 const CustomerSupport: React.FC = () => {
   const [form] = Form.useForm();
-  const [faqData, setFaqData] = useState<FaqData[]>([]);
+  const { data: faqData = [] } = useGetFaqsQuery();
 
   const { hash } = useLocation();
   // Contact details come from Admin → Settings → Store Information
@@ -22,10 +22,6 @@ const CustomerSupport: React.FC = () => {
   const phone = store?.contactPhone?.trim();
   const email = store?.contactEmail?.trim();
   const address = store?.storeAddress?.trim();
-
-  useEffect(() => {
-    getFaqs().then(setFaqData);
-  }, []);
 
   // Footer "FAQ" links to /customer-support#faq: scroll there once FAQs load
   useEffect(() => {

@@ -1,36 +1,17 @@
-import { useEffect, useState } from "react";
-import { getStoreConfig, type StoreConfig } from "../services/storeConfigApi";
+import type { StoreConfig } from "../services/storeConfigApi";
+import { useGetStoreConfigQuery } from "../services/contentApi";
 
-// Fetched once per page load and shared by every component that needs it.
-let cache: StoreConfig | null = null;
-let inflight: Promise<StoreConfig> | null = null;
-
-const load = () => {
-  if (!inflight) {
-    inflight = getStoreConfig()
-      .then((c) => (cache = c))
-      .catch((e) => {
-        inflight = null; // allow a retry on next mount
-        throw e;
-      });
-  }
-  return inflight;
-};
-
-export const useStoreConfig = (): StoreConfig | null => {
-  const [config, setConfig] = useState<StoreConfig | null>(cache);
-  useEffect(() => {
-    if (cache) return;
-    let alive = true;
-    load().then((c) => alive && setConfig(c)).catch(() => {});
-    return () => { alive = false; };
-  }, []);
-  return config;
-};
+/**
+ * Store config (live offers, announcement, shipping, contact). Served from the
+ * shared RTK Query cache and refreshed in the background by <ContentSync />
+ * when an admin changes offers or settings. Returns null until the first load.
+ */
+export const useStoreConfig = (): StoreConfig | null => useGetStoreConfigQuery().data ?? null;
 
 /**
  * Mirrors the server rule (order.service → shippingFeeFor):
  * standard is free when orderValue (after BOGO, before coupon) ≥ threshold.
+ * Display only — the server computes the amount actually charged.
  */
 export const shippingFor = (
   config: StoreConfig | null,

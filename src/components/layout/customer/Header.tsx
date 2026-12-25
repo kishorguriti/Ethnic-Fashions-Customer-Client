@@ -18,7 +18,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useAppDispatch, useCartSelector, useWishlistSelector } from "../../../hooks";
-import { fetchCategories } from "../../../features/category/categorySlice";
+import { useGetCategoriesQuery } from "../../../services/contentApi";
 import { useStoreConfig } from "../../../hooks/useStoreConfig";
 import { useStoreLogo } from "../../../hooks/useStoreLogo";
 import { logoutUser } from "../../../features/auth/authSlice";
@@ -33,7 +33,7 @@ const Header = () => {
 
   const { totalItems: cartCount } = useCartSelector();
   const { total: wishlistCount }  = useWishlistSelector();
-  const { tree: categories } = useSelector((state: RootState) => state.categories);
+  const { data: categories = [] } = useGetCategoriesQuery();
   const user = useSelector((state: RootState) => state.auth.user);
 
   const [openKey, setOpenKey]             = useState<string | null>(null);
@@ -42,10 +42,6 @@ const Header = () => {
   const [expandedCategory, setExpandedCategory]   = useState<string | null>(null);
   const lastScrollY  = useRef(0);
   const headerRef    = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    dispatch(fetchCategories());
-  }, [dispatch]);
 
   // Announcement text comes from admin Settings → Shipping
   const storeConfig = useStoreConfig();

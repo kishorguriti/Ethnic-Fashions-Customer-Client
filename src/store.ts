@@ -3,8 +3,7 @@ import authReducer from "./features/auth/authSlice";
 import cartReducer from "./features/cart/cartSlice";
 import wishlistReducer from "./features/wishlist/wishlistSlice";
 import productReducer from "./features/products/productSlice";
-import categoryReducer from "./features/category/categorySlice";
-import bannerReducer from "./features/banners/bannerSlice";
+import { contentApi } from "./services/contentApi";
 
 export const store = configureStore({
   reducer: {
@@ -12,9 +11,11 @@ export const store = configureStore({
     cart:       cartReducer,
     wishlist:   wishlistReducer,
     products:   productReducer,
-    categories: categoryReducer,
-    banners:    bannerReducer,
+    // Cached storefront content (banners, categories, offers, pages, FAQs),
+    // kept fresh by <ContentSync />
+    [contentApi.reducerPath]: contentApi.reducer,
   },
+  middleware: (getDefault) => getDefault().concat(contentApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

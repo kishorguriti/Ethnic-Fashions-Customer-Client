@@ -15,7 +15,7 @@ import { Icon } from "@iconify/react";
 import { fetchProductBySlug, clearSelected } from "../../features/products/productSlice";
 import { addToCart } from "../../features/cart/cartSlice";
 import { toggleWishlist } from "../../features/wishlist/wishlistSlice";
-import { getCategoryBySlug } from "../../services/categoryApi";
+import { useGetCategoryBySlugQuery } from "../../services/contentApi";
 import { useAppDispatch, useAuthSelector, useWishlistSelector } from "../../hooks";
 import type { RootState } from "../../store";
 
@@ -33,7 +33,12 @@ const ProductDetail = () => {
   const { user }                              = useAuthSelector();
   const { wishlistedIds, toggling }           = useWishlistSelector();
 
-  const [parentCategory, setParentCategory]   = useState<ParentCategory | null>(null);
+  // Subcategory (cached) → its parent, for the breadcrumb. Backend populates
+  // parent as { name, slug } when fetching by slug.
+  const categorySlug = product?.category?.slug;
+  const { currentData: productCategory } = useGetCategoryBySlugQuery(categorySlug ?? "", { skip: !categorySlug });
+  const rawParent = productCategory?.parent as unknown as ParentCategory | null | undefined;
+  const parentCategory = rawParent && typeof rawParent === "object" ? rawParent : null;
   const [selectedColor, setSelectedColor]     = useState("");
   const [selectedSize, setSelectedSize]       = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -51,15 +56,6 @@ const ProductDetail = () => {
     setSelectedColor(firstVariant?.color ?? "");
     setSelectedSize(firstVariant?.size ?? null);
     setActiveImageIndex(0);
-
-    // Fetch subcategory to resolve the parent for the breadcrumb
-    getCategoryBySlug(product.category.slug)
-      .then((cat) => {
-        // Backend populates parent as { name, slug } when fetching by slug
-        const parent = cat.parent as unknown as ParentCategory | null;
-        if (parent && typeof parent === "object") setParentCategory(parent);
-      })
-      .catch(() => {});
   }, [product]);
 
   const uniqueColors = useMemo(() => {
