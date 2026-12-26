@@ -309,8 +309,14 @@
     }
   }
 
+  // Bootstrap's py-4 uses !important, so we must too, or the fixed
+  // Add-to-Cart bar covers the reviews at the bottom of the page.
   .product-detail-container {
-    padding-bottom: 100px;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .product-info-panel .cta-row {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
 }
 

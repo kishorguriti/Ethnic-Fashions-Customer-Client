@@ -15,6 +15,8 @@ interface Props {
   primaryTo?: string;
   secondaryLabel?: string;
   secondaryTo?: string;
+  /** Router state for the primary button (e.g. { from } so login returns here) */
+  primaryState?: unknown;
 }
 
 /** Bag / heart illustration drawn inline so it scales crisply and needs no asset. */
@@ -52,7 +54,7 @@ const Illustration: React.FC<{ variant: Variant }> = ({ variant }) => (
 const EmptyState: React.FC<Props> = ({
   variant, title, subtitle,
   primaryLabel = "Start Shopping", primaryTo = "/products",
-  secondaryLabel, secondaryTo,
+  secondaryLabel, secondaryTo, primaryState,
 }) => {
   const navigate = useNavigate();
   return (
@@ -62,7 +64,7 @@ const EmptyState: React.FC<Props> = ({
       <p className="pes-subtitle">{subtitle}</p>
 
       <div className="pes-actions">
-        <Button type="primary" size="large" className="pes-primary" onClick={() => navigate(primaryTo)}>
+        <Button type="primary" size="large" className="pes-primary" onClick={() => navigate(primaryTo, primaryState ? { state: primaryState } : undefined)}>
           {primaryLabel} <ArrowRightOutlined />
         </Button>
         {secondaryLabel && secondaryTo && (

@@ -62,6 +62,8 @@ export interface CartState {
   promoDiscount: number;
   appliedPromos: AppliedPromo[];
   loading: boolean;
+  /** True once the cart has been fetched at least once (spinner only before that) */
+  loaded: boolean;
   mutating: boolean; // true while add/remove/update is in-flight
   error: string | null;
   // Applied coupon persisted from the cart page so checkout can reuse it.

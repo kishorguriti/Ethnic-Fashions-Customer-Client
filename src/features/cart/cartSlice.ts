@@ -13,6 +13,7 @@ const emptyCart = { items: [], subtotal: 0, totalItems: 0, promoDiscount: 0, app
 const initialState: CartState = {
   ...emptyCart,
   loading: false,
+  loaded: false,
   mutating: false,
   error: null,
 };
@@ -73,7 +74,7 @@ const cartSlice = createSlice({
   initialState,
   reducers: {
     // Called on logout to wipe local cart state without an API call
-    resetCart: (state) => { Object.assign(state, emptyCart); },
+    resetCart: (state) => { Object.assign(state, emptyCart); state.loaded = false; },
     // Persist / clear the coupon applied on the cart page so checkout can reuse it.
     setCoupon: (state, action: { payload: { code: string; discount: number } }) => {
       state.couponCode = action.payload.code;
@@ -85,8 +86,8 @@ const cartSlice = createSlice({
     // fetch
     builder
       .addCase(fetchCart.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(fetchCart.fulfilled, (state, action) => { state.loading = false; setCartData(state, action.payload); })
-      .addCase(fetchCart.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; });
+      .addCase(fetchCart.fulfilled, (state, action) => { state.loading = false; state.loaded = true; setCartData(state, action.payload); })
+      .addCase(fetchCart.rejected, (state, action) => { state.loading = false; state.loaded = true; state.error = action.payload as string; });
 
     // add / update / remove — all return the new cart snapshot from server
     const mutationPending   = (state: CartState) => { state.mutating = true; state.error = null; };

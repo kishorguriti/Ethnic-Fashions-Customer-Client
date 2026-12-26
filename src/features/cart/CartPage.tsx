@@ -2,13 +2,14 @@ import { colorName } from "../../utils/colorName";
 import OfferIcon from "../../components/ui/OfferIcon";
 import EmptyState from "../../components/ui/EmptyState";
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Card, Typography, Button, Input, Row, Col,
-  Divider, message, Alert, Spin, Tag, Progress,
+  Divider, message, Alert, Spin, Tag, Progress, Modal,
 } from "antd";
 import { DeleteOutlined, CheckCircleOutlined, CloseCircleOutlined, GiftOutlined } from "@ant-design/icons";
-import { useAppDispatch, useCartSelector } from "../../hooks";
+import { useAppDispatch, useAuthSelector, useCartSelector, useWishlistSelector } from "../../hooks";
+import { toggleWishlist } from "../wishlist/wishlistSlice";
 import { updateQty, removeFromCart, clearCart, setCoupon, clearCoupon } from "./cartSlice";
 import { validateCoupon } from "../../services/couponApi";
 import type { AppliedCoupon } from "../../types/coupon";
@@ -20,8 +21,10 @@ const { Title, Text } = Typography;
 
 const CartPage: React.FC = () => {
   const navigate   = useNavigate();
+  const location   = useLocation();
+  const { user }   = useAuthSelector();
   const dispatch   = useAppDispatch();
-  const { items, subtotal, totalItems, loading, mutating, promoDiscount = 0, appliedPromos = [] } = useCartSelector();
+  const { items, subtotal, totalItems, loading, loaded, mutating, promoDiscount = 0, appliedPromos = [] } = useCartSelector();
   const storeConfig = useStoreConfig();
 
   const [couponCode, setCouponCode]         = useState("");
@@ -45,8 +48,33 @@ const CartPage: React.FC = () => {
     dispatch(updateQty({ variantId, quantity: val }));
   };
 
+  const { wishlistedIds } = useWishlistSelector();
+  const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  const [moving, setMoving] = useState(false);
+
+  // Already in the wishlist? Nothing to ask, just remove it from the bag.
   const handleRemove = (variantId: string) => {
+    if (wishlistedIds.includes(variantId)) return removeOnly(variantId);
+    setPendingRemove(variantId);
+  };
+
+  const removeOnly = (variantId: string) => {
+    setPendingRemove(null);
     dispatch(removeFromCart(variantId)).then(() => message.success("Item removed"));
+  };
+
+  const moveToWishlist = async (variantId: string) => {
+    setMoving(true);
+    try {
+      await dispatch(toggleWishlist({ variantId, isWishlisted: false })).unwrap();
+      await dispatch(removeFromCart(variantId));
+      message.success("Moved to wishlist");
+    } catch (err) {
+      message.error(typeof err === "string" ? err : "Could not move to wishlist");
+    } finally {
+      setMoving(false);
+      setPendingRemove(null);
+    }
     // If a coupon was applied, its validity may change — clear it so user re-validates
     if (appliedCoupon) {
       setAppliedCoupon(null);
@@ -86,7 +114,27 @@ const CartPage: React.FC = () => {
     dispatch(clearCoupon());
   };
 
-  if (loading) {
+  // Signed out: ask them to sign in instead of showing an empty cart
+  if (!user) {
+    return (
+      <div className="container py-4">
+        <EmptyState
+          variant="cart"
+          title="Sign in to see your bag"
+          subtitle="Your bag is saved to your account, so it follows you on every device. Sign in or create an account to start shopping."
+          primaryLabel="Sign in"
+          primaryTo="/login"
+          primaryState={{ from: location }}
+          secondaryLabel="Create account"
+          secondaryTo="/register"
+        />
+      </div>
+    );
+  }
+
+  // Spinner only before the first load. Later refreshes (e.g. coming back to
+  // this page) keep showing the cart already in memory and update it quietly.
+  if (loading && !loaded) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ minHeight: 400 }}>
         <Spin size="large" />
@@ -372,6 +420,22 @@ const CartPage: React.FC = () => {
         appliedCoupon={appliedCoupon}
         onApply={applyCode}
       />
+      <Modal
+        open={!!pendingRemove}
+        title="Remove from bag?"
+        centered
+        onCancel={() => !moving && setPendingRemove(null)}
+        footer={[
+          <Button key="remove" disabled={moving} onClick={() => pendingRemove && removeOnly(pendingRemove)}>
+            Just remove
+          </Button>,
+          <Button key="move" type="primary" loading={moving} onClick={() => pendingRemove && moveToWishlist(pendingRemove)}>
+            Move to wishlist
+          </Button>,
+        ]}
+      >
+        Want to save this item to your wishlist so you can buy it later?
+      </Modal>
     </div>
   );
 };

@@ -12,7 +12,16 @@ import { message } from "antd";
 import { firstImageUrl } from "../../utils/media";
 import CardMedia from "./CardMedia";
 
-const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
+interface ProductCardProps {
+  product: Product;
+  /**
+   * The first variant is a specific choice (e.g. a saved wishlist item), so
+   * Add to Cart adds it directly instead of sending the customer to pick a size.
+   */
+  variantLocked?: boolean;
+}
+
+const ProductCard: React.FC<ProductCardProps> = ({ product, variantLocked = false }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { user }          = useAuthSelector();
@@ -37,7 +46,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
 
   // If the product has size variants, Quick Add should go to the detail page
   // so the customer can choose their size — not blindly add the first variant.
-  const hasSizes = product.variants.some((v) => v.size);
+  const hasSizes = !variantLocked && product.variants.some((v) => v.size);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
