@@ -3,8 +3,9 @@ import React from "react";
 import { Card, Typography, Tag, Space, Divider } from "antd";
 import {
   CheckOutlined, EnvironmentOutlined, TruckOutlined,
-  CreditCardOutlined, PhoneOutlined,
+  CreditCardOutlined, PhoneOutlined, EditOutlined,
 } from "@ant-design/icons";
+import { Button } from "antd";
 import type { Address } from "../../types/address";
 import { firstImageUrl } from "../../utils/media";
 
@@ -29,12 +30,20 @@ interface Props {
   discount?:      number;
   couponCode?:    string;
   promoDiscount?: number;
+  /** Jump back to a step: 0 address, 1 delivery, 2 payment */
+  onEdit?: (step: number) => void;
 }
 
 const ReviewStep: React.FC<Props> = ({
   address, deliveryMethod, shippingCost, paymentMethod, items, subtotal,
-  discount = 0, couponCode = "", promoDiscount = 0,
+  discount = 0, couponCode = "", promoDiscount = 0, onEdit,
 }) => {
+  const editBtn = (step: number, label: string) => onEdit && (
+    <Button type="link" size="small" icon={<EditOutlined />} className="review-edit-btn ms-auto" onClick={() => onEdit(step)}>
+      {label}
+    </Button>
+  );
+
   const taxable = Math.max(0, subtotal - promoDiscount - discount);
   const tax     = Math.round(taxable * 0.08);
   const total   = taxable + shippingCost + tax;
@@ -66,6 +75,7 @@ const ReviewStep: React.FC<Props> = ({
                 {item.variant.size && <Tag>{`Size: ${item.variant.size}`}</Tag>}
                 <Tag>{`Color: ${colorName(item.variant.color)}`}</Tag>
                 <Tag>{`Qty: ${item.quantity}`}</Tag>
+                {item.bonusQty > 0 && <Tag color="magenta">{`+${item.bonusQty} FREE`}</Tag>}
                 {item.variant.appliedOffer && (
                   <Tag color="volcano">{item.variant.appliedOffer.title}</Tag>
                 )}
@@ -117,6 +127,7 @@ const ReviewStep: React.FC<Props> = ({
         <div className="d-flex align-items-center mb-3">
           <EnvironmentOutlined className="blue-icon me-2" />
           <Title level={5} className="m-0">Delivery Address</Title>
+          {editBtn(0, "Change")}
         </div>
         {address ? (
           <div className="address-display-box px-2">
@@ -143,18 +154,21 @@ const ReviewStep: React.FC<Props> = ({
           <TruckOutlined className="blue-icon me-2" />
           <Title level={5} className="m-0">Delivery & Payment</Title>
         </div>
-        <div className="d-flex justify-content-between mb-2">
-          <Text type="secondary">Delivery method</Text>
-          <Text strong style={{ textTransform: "capitalize" }}>
-            {deliveryMethod} {shippingCost === 0 ? "(FREE)" : `(₹${shippingCost})`}
-          </Text>
-        </div>
-        <div className="d-flex justify-content-between">
-          <Text type="secondary">Payment method</Text>
-          <div className="d-flex align-items-center gap-1">
-            <CreditCardOutlined />
-            <Text strong>{PAYMENT_LABELS[paymentMethod] ?? paymentMethod}</Text>
+        <div className="review-kv">
+          <div>
+            <Text type="secondary" className="d-block small">Delivery method</Text>
+            <Text strong style={{ textTransform: "capitalize" }}>
+              {deliveryMethod} {shippingCost === 0 ? "(FREE)" : `(₹${shippingCost})`}
+            </Text>
           </div>
+          {editBtn(1, "Change")}
+        </div>
+        <div className="review-kv">
+          <div>
+            <Text type="secondary" className="d-block small">Payment method</Text>
+            <Text strong><CreditCardOutlined className="me-1" />{PAYMENT_LABELS[paymentMethod] ?? paymentMethod}</Text>
+          </div>
+          {editBtn(2, "Change")}
         </div>
       </Card>
     </div>

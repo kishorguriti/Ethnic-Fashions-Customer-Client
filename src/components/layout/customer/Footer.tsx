@@ -6,7 +6,21 @@ import {
   InstagramOutlined,
   TwitterOutlined,
   YoutubeFilled,
+  PinterestOutlined,
+  LinkedinFilled,
+  WhatsAppOutlined,
 } from "@ant-design/icons";
+import { useStoreConfig } from "../../../hooks/useStoreConfig";
+
+const SOCIAL_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
+  facebook:  { icon: <FacebookFilled />, label: "Facebook" },
+  instagram: { icon: <InstagramOutlined />, label: "Instagram" },
+  twitter:   { icon: <TwitterOutlined />, label: "X (Twitter)" },
+  youtube:   { icon: <YoutubeFilled />, label: "YouTube" },
+  pinterest: { icon: <PinterestOutlined />, label: "Pinterest" },
+  linkedin:  { icon: <LinkedinFilled />, label: "LinkedIn" },
+  whatsapp:  { icon: <WhatsAppOutlined />, label: "WhatsApp" },
+};
 import { useGetVisiblePageSlugsQuery } from "../../../services/contentApi";
 
 // `page` = the admin-managed static page behind the link. Links to a page an
@@ -49,6 +63,7 @@ const FOOTER_COLUMNS: { title: string; className: string; links: FooterLink[] }[
 
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
+  const socialLinks = useStoreConfig()?.socialLinks ?? [];
   // null until loaded (or if it fails) → show every link rather than none
   const { data: visibleSlugs } = useGetVisiblePageSlugsQuery();
   const visible = useMemo(() => (visibleSlugs ? new Set(visibleSlugs) : null), [visibleSlugs]);
@@ -85,12 +100,16 @@ const Footer: React.FC = () => {
               Subscribe
             </Button>
 
-            <div className="social-icons">
-              <FacebookFilled />
-              <InstagramOutlined />
-              <TwitterOutlined />
-              <YoutubeFilled />
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="social-icons">
+                {socialLinks.map((l) => SOCIAL_ICONS[l.platform] && (
+                  <a key={l.platform} href={l.url} target="_blank" rel="noopener noreferrer"
+                     aria-label={SOCIAL_ICONS[l.platform].label} title={SOCIAL_ICONS[l.platform].label}>
+                    {SOCIAL_ICONS[l.platform].icon}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

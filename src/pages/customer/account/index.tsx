@@ -1,5 +1,6 @@
 import React from "react";
-import {  Card, Menu, Row, Col, Typography } from "antd";
+import {  Card, Menu, Row, Col, Typography, Badge } from "antd";
+import { useUnreadNotifications } from "../../../services/notificationApi";
 import {
   UserOutlined,
   EnvironmentOutlined,
@@ -20,6 +21,7 @@ const AccountPage: React.FC = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const unread = useUnreadNotifications();
 
   const handleMenuNavigation = ({ key }: { key: string }) => {
     navigate(key);
@@ -70,7 +72,12 @@ const AccountPage: React.FC = () => {
                   {
                     key: "/my-account/notifications",
                     icon: <BellOutlined />,
-                    label: "Notifications",
+                    label: (
+                      <span className="d-inline-flex align-items-center gap-2">
+                        Notifications
+                        {unread > 0 && <Badge count={unread} size="small" color="#db2777" />}
+                      </span>
+                    ),
                   },
                   {
                     key: "/my-account/payment-methods",

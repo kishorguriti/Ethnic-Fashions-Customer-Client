@@ -57,7 +57,7 @@ export default function Register() {
   };
 
   return (
-    <div className="container mt-5" style={{ maxWidth: 420 }}>
+    <div className="container mt-5 register-page" style={{ maxWidth: 420 }}>
       <h2 className="mb-2 special-font-cls">Create Account</h2>
       <p className="text-muted mb-4 small">
         Already have an account? <Link to="/login">Sign in</Link>
@@ -81,11 +81,12 @@ export default function Register() {
           )}
 
           <Form.Item
+            validateTrigger={["onChange", "onBlur"]}
             name="phone"
             label="Mobile Number"
             rules={[
               { required: true, message: "Enter your mobile number" },
-              { pattern: /^[6-9]\d{9}$/, message: "Enter a valid 10-digit Indian mobile number" },
+              { validateTrigger: "onBlur", pattern: /^[6-9]\d{9}$/, message: "Enter a valid 10-digit Indian mobile number" },
             ]}
           >
             <Input
@@ -136,11 +137,12 @@ export default function Register() {
           )}
 
           <Form.Item
+            validateTrigger={["onChange", "onBlur"]}
             name="otp"
             label="OTP"
             rules={[
               { required: true, message: "Enter the OTP" },
-              { len: 6, message: "OTP must be 6 digits" },
+              { validateTrigger: "onBlur", len: 6, message: "OTP must be 6 digits" },
             ]}
           >
             <Input
@@ -152,6 +154,7 @@ export default function Register() {
           </Form.Item>
 
           <Form.Item
+            validateTrigger={["onChange", "onBlur"]}
             name="name"
             label="Full Name (optional)"
           >
@@ -163,9 +166,10 @@ export default function Register() {
           </Form.Item>
 
           <Form.Item
+            validateTrigger={["onChange", "onBlur"]}
             name="email"
             label="Email (optional)"
-            rules={[{ type: "email", message: "Enter a valid email" }]}
+            rules={[{ validateTrigger: "onBlur", type: "email", message: "Enter a valid email" }]}
           >
             <Input
               prefix={<MailOutlined />}
@@ -175,23 +179,26 @@ export default function Register() {
           </Form.Item>
 
           <Form.Item
+            validateTrigger={["onChange", "onBlur"]}
             name="password"
             label="Password"
             rules={[
               { required: true, message: "Password is required" },
-              { min: 6, message: "Minimum 6 characters" },
+              { validateTrigger: "onBlur", min: 6, message: "Minimum 6 characters" },
             ]}
           >
             <Input.Password prefix={<LockOutlined />} size="large" />
           </Form.Item>
 
           <Form.Item
+            validateTrigger={["onChange", "onBlur"]}
             name="confirmPassword"
             label="Confirm Password"
             dependencies={["password"]}
             rules={[
               { required: true, message: "Please confirm your password" },
               ({ getFieldValue }) => ({
+                validateTrigger: "onBlur",
                 validator(_, value) {
                   if (!value || getFieldValue("password") === value) {
                     return Promise.resolve();

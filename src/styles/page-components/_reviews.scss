@@ -147,3 +147,40 @@ $rv-line: #eee5dc;
 
 .order-review-btn { border-color: $rv-gold !important; color: $rv-brand !important; .anticon { color: $rv-gold; } }
 .order-review-link { color: $rv-brand !important; font-size: 12px; }
+
+// Product-card rating: stars stay on one line on every screen width
+.product-card-rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+
+  .ant-rate {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1;
+
+    .ant-rate-star { margin-inline-end: 2px !important; }
+    .ant-rate-star:last-child { margin-inline-end: 0 !important; }
+  }
+
+  .product-card-rating-count {
+    font-size: 12px;
+    color: #6b7280;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 575px) {
+  .product-card-rating {
+    .ant-rate { font-size: 11px !important; }
+    .ant-rate .ant-rate-star { margin-inline-end: 1px !important; }
+    .product-card-rating-count { font-size: 11px; }
+  }
+}
+
+// Review summary / list: stars never wrap
+.ant-rate { white-space: nowrap; }

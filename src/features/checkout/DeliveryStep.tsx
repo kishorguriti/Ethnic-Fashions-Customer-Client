@@ -54,20 +54,18 @@ const DeliveryStep: React.FC<Props> = ({ selected, onChange, standardCost, expre
             className={`delivery-option ${selected === m.id ? "active" : ""}`}
             onClick={() => onChange(m.id, m.cost)}
           >
-            <div className="d-flex align-items-center justify-content-between w-100">
-              <div className="d-flex align-items-center">
-                <Radio value={m.id} />
-                <div className="icon-box ms-3">{m.icon}</div>
-                <div className="ms-3">
-                  <div className="d-flex align-items-center gap-2">
-                    <Text strong className="method-title">{m.title}</Text>
-                    <Tag color={m.tagColor} className="status-tag">{m.tag}</Tag>
-                  </div>
-                  <Text type="secondary" className="small d-block">{m.time}</Text>
+            <div className="delivery-option-row">
+              <Radio value={m.id} />
+              <div className="icon-box">{m.icon}</div>
+              <div className="delivery-option-info">
+                <Text strong className="method-title">{m.title}</Text>
+                <div className="delivery-option-meta">
+                  <Text type="secondary" className="small">{m.time}</Text>
+                  <Tag color={m.tagColor} className="status-tag">{m.tag}</Tag>
                 </div>
               </div>
-              <Text strong className="price-text">
-                {m.cost === 0 ? "FREE" : `₹${m.cost}`}
+              <Text strong className={`price-text ${m.cost === 0 ? "is-free" : ""}`}>
+                {m.cost === 0 ? "FREE" : `₹${m.cost.toLocaleString("en-IN")}`}
               </Text>
             </div>
           </div>

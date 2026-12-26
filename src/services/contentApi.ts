@@ -1,3 +1,5 @@
+import { getProducts } from "./productApi";
+import type { ProductFilters, ProductListResponse } from "../types/product";
 import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import axiosInstance from "./axiosInstance";
 import { getAllBanners } from "./bannerApi";
@@ -20,19 +22,22 @@ import type { Category } from "../types/category";
  * always come fresh from the server, which re-validates them anyway.
  */
 
-export type ContentTag = "Banners" | "Categories" | "StoreConfig" | "Pages" | "Faqs";
+export type ContentTag = "Banners" | "Categories" | "StoreConfig" | "Pages" | "Faqs" | "Products";
 
 /** Backend counter key → cached data that depends on it. */
 export const CONTENT_KEY_TAGS: Record<string, ContentTag[]> = {
   banners:    ["Banners"],
   categories: ["Categories"],
-  offers:     ["StoreConfig"], // live promotions are part of /store/config
+  offers:     ["StoreConfig", "Products"], // promotions live in /store/config; offer prices show on product cards
   settings:   ["StoreConfig"],
   pages:      ["Pages"],
   faqs:       ["Faqs"],
+  // Product list pages. Offers change the prices shown on cards, and a
+  // category rename/deactivation changes which products a listing shows.
+  products:   ["Products"],
 };
 
-export const ALL_CONTENT_TAGS: ContentTag[] = ["Banners", "Categories", "StoreConfig", "Pages", "Faqs"];
+export const ALL_CONTENT_TAGS: ContentTag[] = ["Banners", "Categories", "StoreConfig", "Pages", "Faqs", "Products"];
 
 export interface GroupedBanners {
   hero: Banner[];
@@ -104,6 +109,17 @@ export const contentApi = createApi({
         }),
       providesTags: ["Pages"],
     }),
+    /**
+     * Product listing, cached per filter combination. Going back to a list you
+     * just saw shows it instantly; it refetches only when an admin changes
+     * products/offers (via <ContentSync />) or the copy is over 5 minutes old
+     * (stock and prices are re-checked by the cart and checkout anyway).
+     */
+    getProducts: build.query<ProductListResponse, ProductFilters>({
+      queryFn: (filters) => run(() => getProducts(filters)),
+      providesTags: ["Products"],
+      keepUnusedDataFor: 10 * 60,
+    }),
     getFaqs: build.query<FaqData[], void>({
       queryFn: () => run(getFaqs),
       providesTags: ["Faqs"],
@@ -119,6 +135,7 @@ export const {
   useGetStaticPageQuery,
   useGetVisiblePageSlugsQuery,
   useGetFaqsQuery,
+  useGetProductsQuery,
 } = contentApi;
 
 /** GET /content-version → { banners: 14, offers: 9, ... } */

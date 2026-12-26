@@ -2,13 +2,10 @@ import { useStoreConfig } from "../../hooks/useStoreConfig";
 import { ImageSkeleton, ProductCardSkeleton } from "../../components/ui/LoadingSkeletons";
 import { Row, Col, Select, Switch, Checkbox, Collapse, Empty, Pagination, Card, Drawer, Button } from "antd";
 import { FilterOutlined } from "@ant-design/icons";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchProducts } from "./productSlice";
-import { useGetCategoryBySlugQuery } from "../../services/contentApi";
+import { useGetCategoryBySlugQuery, useGetProductsQuery } from "../../services/contentApi";
 import ProductCard from "./ProductCard";
-import type { RootState, AppDispatch } from "../../store";
 import type { ProductFilters } from "../../types/product";
 import type { Category } from "../../types/category";
 
@@ -71,7 +68,6 @@ const SubcategoryPicker = ({ category, onSelect }: { category: Category; onSelec
 
 // ── Main collection page ──────────────────────────────────────────────────────
 const ProductCollection = () => {
-  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const categorySlug = searchParams.get("category") || "";
@@ -80,7 +76,6 @@ const ProductCollection = () => {
   const storeConfig = useStoreConfig();
   const promo = storeConfig?.promotions.find((p) => p._id === offerParam);
 
-  const { list, total, pages, loading: productsLoading, listLoaded } = useSelector((state: RootState) => state.products);
   // Category details (top-level vs subcategory, filters). Cached per slug, so
   // revisiting a category is instant. currentData is only ever this slug's data.
   const { currentData: categoryData, isLoading: catLoading } = useGetCategoryBySlugQuery(categorySlug, {
@@ -109,10 +104,9 @@ const ProductCollection = () => {
     !category.parent;
 
   // Only fetch products if we're on a subcategory or "All Products"
-  const loadProducts = useCallback(() => {
-    if (isTopLevel && !searchQuery && !offerParam) return; // don't fetch — show subcategory picker instead
-
-    const filters: ProductFilters = {
+  const skipProducts = !!(isTopLevel && !searchQuery && !offerParam); // show subcategory picker instead
+  const filters = useMemo(() => {
+    const f: ProductFilters = {
       category: categorySlug || undefined,
       search: searchQuery || undefined,
       offer: offerParam || undefined,
@@ -122,12 +116,22 @@ const ProductCollection = () => {
       limit: 12,
     };
     Object.entries(selectedFilters).forEach(([key, values]) => {
-      if (values.length > 0) filters[key] = values.join(",");
+      if (values.length > 0) f[key] = values.join(",");
     });
-    dispatch(fetchProducts(filters));
-  }, [categorySlug, searchQuery, offerParam, sortBy, inStockOnly, page, selectedFilters, dispatch, isTopLevel]);
+    return f;
+  }, [categorySlug, searchQuery, offerParam, sortBy, inStockOnly, page, selectedFilters]);
 
-  useEffect(() => { loadProducts(); }, [loadProducts]);
+  // Cached per filter set: back/forward navigation renders instantly with no
+  // skeleton. Refetches only when products/offers changed (ContentSync) or the
+  // cached copy is older than 5 minutes, and then in the background.
+  const productsQ = useGetProductsQuery(filters, { skip: skipProducts, refetchOnMountOrArgChange: 300 });
+  const listData = productsQ.currentData;
+  const list = listData?.products ?? [];
+  const total = listData?.total ?? 0;
+  const pages = listData?.pages ?? 1;
+  // Skeleton only when there is nothing for these filters yet
+  const productsLoading = !listData && productsQ.isFetching;
+  const listLoaded = !!listData || productsQ.isError;
 
   const handleFilterChange = (key: string, values: string[]) => {
     setSelectedFilters((prev) => ({ ...prev, [key]: values }));

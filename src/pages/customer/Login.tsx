@@ -61,6 +61,7 @@ export default function Login() {
 
           <Form layout="vertical" onFinish={onFinish}>
             <Form.Item
+              validateTrigger={["onChange", "onBlur"]}
               name="identifier"
               label="Email or Mobile Number"
               rules={[
@@ -69,6 +70,7 @@ export default function Login() {
                   message: "Enter your email or mobile number",
                 },
                 {
+                  validateTrigger: "onBlur",
                   validator(_, value) {
                     if (
                       !value ||
@@ -96,6 +98,7 @@ export default function Login() {
             </Form.Item>
 
             <Form.Item
+              validateTrigger={["onChange", "onBlur"]}
               name="password"
               label="Password"
               rules={[{ required: true, message: "Password is required" }]}

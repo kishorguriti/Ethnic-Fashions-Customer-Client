@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ClockCircleOutlined, CheckCircleOutlined, SyncOutlined,
   CloseCircleOutlined, InboxOutlined, WalletOutlined, CarOutlined, CalendarOutlined,
+  FormOutlined, SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import { getMyReturns, type ReturnRecord } from "../../../services/returnApi";
 
@@ -38,6 +39,15 @@ const fmtDate = (d?: string | null) =>
 // Progress tracker: Requested → Approved → Pickup → Picked up → Received → Refunded
 const STEP_ORDER = ["pending", "approved", "pickup_scheduled", "picked_up", "received", "processing", "refunded"];
 const STEP_TITLES = ["Requested", "Approved", "Pickup scheduled", "Picked up", "Received", "Refunded"];
+// One meaningful icon per stage of the return
+const STEP_ICONS = [
+  <FormOutlined />,              // Requested
+  <SafetyCertificateOutlined />, // Approved
+  <CalendarOutlined />,          // Pickup scheduled
+  <CarOutlined />,               // Picked up
+  <InboxOutlined />,             // Received at warehouse
+  <WalletOutlined />,            // Refunded
+];
 const stepIndex = (s: string) => {
   const i = STEP_ORDER.indexOf(s);
   return i < 0 ? 0 : Math.min(i, 5);  // processing + refunded share the last step
@@ -116,10 +126,15 @@ const ReturnRequest: React.FC = () => {
                   responsive
                   current={stepIndex(r.status)}
                   status={r.status === "refunded" ? "finish" : "process"}
-                  items={STEP_TITLES.map((title, idx) => ({
+                  items={STEP_TITLES.map((title, idx) => {
+                    const cur = stepIndex(r.status);
+                    const state = idx < cur || (idx === cur && r.status === "refunded") ? "done" : idx === cur ? "current" : "todo";
+                    return {
                     title,
-                    description: idx <= stepIndex(r.status) ? shortDate(stepDate(r, idx)) : undefined,
-                  }))}
+                    icon: <span className={`return-step-icon is-${state}`}>{STEP_ICONS[idx]}</span>,
+                    description: idx <= cur ? shortDate(stepDate(r, idx)) : undefined,
+                    };
+                  })}
                 />
               )}
 

@@ -191,3 +191,15 @@ $text-muted: #666666;
         padding: 12px !important;
     }
 }
+.bogo-bonus-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #9d174d;
+    background: linear-gradient(90deg, #fdf2f8 0%, #f5f3ff 100%);
+    border: 1px dashed #f9a8d4;
+    border-radius: 10px;
+}

@@ -69,3 +69,46 @@
     }
   }
 }
+
+// ── Live feed additions ─────────────────────────────────────────────────────
+.notifications-card {
+  .notif-filter {
+    padding: 4px;
+    border-radius: 12px;
+    background: #f3f4f6;
+    .ant-segmented-item { border-radius: 9px; }
+    .ant-segmented-item-label { padding: 2px 18px; font-weight: 500; }
+  }
+
+  .notification-item {
+    transition: background 0.15s ease, border-color 0.15s ease;
+
+    &.clickable { cursor: pointer; }
+    &.clickable:hover { background: #faf5ff; }
+    &:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+
+    .icon-box {
+      flex-shrink: 0;
+      &.return { background: #fef3c7; color: #b45309; }
+      &.info   { background: #f3e8ff; color: #7e22ce; }
+    }
+
+    .notif-title { line-height: 1.35; }
+
+    .notif-delete {
+      color: #9ca3af;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      &:hover { color: #ef4444; }
+    }
+    &:hover .notif-delete,
+    &:focus-within .notif-delete { opacity: 1; }
+
+    .notif-open { font-size: 12px; font-weight: 600; color: #9333ea; display: inline-flex; align-items: center; gap: 4px; }
+  }
+}
+
+// Touch screens have no hover: always show the delete button
+@media (hover: none) {
+  .notifications-card .notification-item .notif-delete { opacity: 1; }
+}

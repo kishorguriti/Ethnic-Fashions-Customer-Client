@@ -1,107 +1,62 @@
-import React, { useState } from 'react';
-import { Card, Typography, Button, List, Space, Tag, Modal, Form, Input, message } from 'antd';
-import { PlusOutlined, CreditCardOutlined, DeleteOutlined } from '@ant-design/icons';
+import React from "react";
+import { Card, Typography, Button } from "antd";
+import { useNavigate } from "react-router-dom";
+import {
+  CreditCardOutlined, LockOutlined, SafetyCertificateOutlined,
+  ThunderboltOutlined, ShoppingOutlined,
+} from "@ant-design/icons";
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
-interface PaymentMethod {
-  id: string;
-  type: string;
-  last4: string;
-  expiry: string;
-  isDefault: boolean;
-}
-
+/**
+ * Saved payment methods.
+ *
+ * Cards are never stored by this site: Razorpay saves them (tokenised, RBI
+ * compliant) when the customer ticks "save card" in Razorpay checkout, and
+ * offers them again on the next payment because checkout sends the same
+ * Razorpay customer id. So there is nothing to list or add here; this page
+ * explains that instead of the old mock that showed fake cards and asked for
+ * a raw card number + CVV it never used.
+ */
 const PaymentMethods: React.FC = () => {
-  const [methods, setMethods] = useState<PaymentMethod[]>([
-    { id: '1', type: 'Visa', last4: '4242', expiry: '12/25', isDefault: true },
-    { id: '2', type: 'Mastercard', last4: '5555', expiry: '08/26', isDefault: false },
-  ]);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [form] = Form.useForm();
-
-  const handleDelete = (id: string) => {
-    setMethods(prev => prev.filter(m => m.id !== id));
-    message.success('Payment method removed');
-  };
-
-  const handleAdd = (values: any) => {
-    const newCard: PaymentMethod = {
-      id: Date.now().toString(),
-      type: 'Visa', // Simplified for demo
-      last4: values.cardNumber.slice(-4),
-      expiry: values.expiry,
-      isDefault: false,
-    };
-    setMethods([...methods, newCard]);
-    setIsModalOpen(false);
-    form.resetFields();
-    message.success('Card added successfully');
-  };
+  const navigate = useNavigate();
 
   return (
     <Card className="payment-methods-card" bordered={false}>
-      <div className="header-row d-flex justify-content-between align-items-center mb-4">
-        <Title level={3} className="section-title m-0">Saved Payment Methods</Title>
-        <Button 
-          type="primary" 
-          icon={<PlusOutlined />} 
-          className="pill-btn add-btn"
-          onClick={() => setIsModalOpen(true)}
-        >
-          Add Payment Method
+      <Title level={3} className="section-title mb-4">Saved Payment Methods</Title>
+
+      <div className="account-empty-state">
+        <div className="aes-icon"><CreditCardOutlined /></div>
+        <h3 className="aes-title">Your cards are saved securely at checkout</h3>
+        <p className="aes-text">
+          When you pay online, tick <strong>"Save this card"</strong> in the secure Razorpay window.
+          Next time, your saved cards and UPI IDs appear there automatically, ready in one tap.
+        </p>
+
+        <div className="aes-steps">
+          <div className="aes-step">
+            <span className="aes-step-icon"><ShoppingOutlined /></span>
+            <span>Place an order and choose <strong>Pay Online</strong></span>
+          </div>
+          <div className="aes-step">
+            <span className="aes-step-icon"><CreditCardOutlined /></span>
+            <span>Enter your card and tick <strong>Save this card</strong></span>
+          </div>
+          <div className="aes-step">
+            <span className="aes-step-icon"><ThunderboltOutlined /></span>
+            <span>Pay faster next time with your saved card</span>
+          </div>
+        </div>
+
+        <ul className="aes-perks">
+          <li><LockOutlined /> We never see or store your card number</li>
+          <li><SafetyCertificateOutlined /> Tokenised as per RBI guidelines</li>
+        </ul>
+
+        <Button type="primary" size="large" className="aes-primary" onClick={() => navigate("/products")}>
+          Continue shopping
         </Button>
       </div>
-
-      <List
-        dataSource={methods}
-        renderItem={(item) => (
-          <Card className="payment-item-card mb-3" hoverable={false}>
-            <div className="d-flex justify-content-between align-items-center">
-              <Space size="large">
-                <div className="card-icon-box">
-                  <CreditCardOutlined />
-                </div>
-                <div className="card-info">
-                  <Text strong className="d-block">{item.type} •••• {item.last4}</Text>
-                  <Text type="secondary" className="d-block">Expires {item.expiry}</Text>
-                  {item.isDefault && <Tag className="default-badge mt-1">Default</Tag>}
-                </div>
-              </Space>
-              <Button 
-                type="text" 
-                icon={<DeleteOutlined />} 
-                className="delete-btn"
-                onClick={() => handleDelete(item.id)}
-              />
-            </div>
-          </Card>
-        )}
-      />
-
-      <Modal
-        title="Add New Card"
-        open={isModalOpen}
-        onCancel={() => setIsModalOpen(false)}
-        onOk={() => form.submit()}
-        okText="Save Card"
-        centered
-      >
-        <Form form={form} layout="vertical" onFinish={handleAdd} className="mt-3">
-          <Form.Item name="cardNumber" label="Card Number" rules={[{ required: true }]}>
-            <Input placeholder="0000 0000 0000 0000" maxLength={16} />
-          </Form.Item>
-          <div className="d-flex gap-3">
-            <Form.Item name="expiry" label="Expiry (MM/YY)" className="flex-grow-1" rules={[{ required: true }]}>
-              <Input placeholder="MM/YY" />
-            </Form.Item>
-            <Form.Item name="cvv" label="CVV" className="flex-grow-1" rules={[{ required: true }]}>
-              <Input.Password placeholder="123" maxLength={3} />
-            </Form.Item>
-          </div>
-        </Form>
-      </Modal>
     </Card>
   );
 };

@@ -15,6 +15,8 @@ export interface StoreConfig {
     expressShippingFee: number;
   };
   announcement: { enabled: boolean; text: string };
+  /** Visible social links from Admin → Settings → Social Media */
+  socialLinks?: { platform: string; url: string }[];
   /** Live Buy X Get Y offers */
   promotions: Promotion[];
 }

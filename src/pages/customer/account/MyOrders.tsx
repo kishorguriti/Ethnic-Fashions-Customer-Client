@@ -15,7 +15,9 @@ import { getMyOrders, getOrder, cancelOrder, downloadInvoice } from "../../../se
 import type { Order, OrderItem } from "../../../services/orderApi";
 import { getMyReviews, type Review } from "../../../services/reviewApi";
 import ReviewModal from "../../../features/reviews/ReviewModal";
-import { StarFilled, EditOutlined } from "@ant-design/icons";
+import { StarFilled, EditOutlined, ShoppingOutlined, HistoryOutlined, ArrowRightOutlined } from "@ant-design/icons";
+import { Segmented } from "antd";
+import { useNavigate } from "react-router-dom";
 import {
   requestReturn, uploadReturnImage, REASON_OPTIONS, type ReturnReason,
 } from "../../../services/returnApi";
@@ -115,6 +117,7 @@ const OrderTracking: React.FC<{ order: Order }> = ({ order }) => {
 
   return (
     <div className="order-tracking">
+      <div className="track-steps">
       {STEPS.map((step, idx) => {
         const done = idx <= currentIdx;
         const active = idx === currentIdx;
@@ -134,6 +137,7 @@ const OrderTracking: React.FC<{ order: Order }> = ({ order }) => {
           </div>
         );
       })}
+      </div>
 
       {order.status === "shipped" && order.estimatedDelivery && (
         <div className="track-eta">
@@ -146,6 +150,7 @@ const OrderTracking: React.FC<{ order: Order }> = ({ order }) => {
 };
 
 const MyOrders: React.FC = () => {
+  const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
   const [totalOrders, setTotalOrders] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -206,15 +211,23 @@ const MyOrders: React.FC = () => {
       return s?.checked ? sum + it.unitPrice * s.quantity : sum;
     }, 0);
 
-  const load = () => {
+  // "recent" = last 6 months (default); "older" = everything before that
+  const [range, setRange] = useState<"recent" | "older">("recent");
+  const [counts, setCounts] = useState<{ recent: number; older: number }>({ recent: 0, older: 0 });
+
+  const load = (r: "recent" | "older" = range) => {
     setLoading(true);
-    getMyOrders({ limit: 50 })
-      .then((res) => { setOrders(res.orders); setTotalOrders(res.total ?? res.orders.length); })
+    getMyOrders({ limit: 50, range: r })
+      .then((res) => {
+        setOrders(res.orders);
+        setTotalOrders(res.total ?? res.orders.length);
+        setCounts({ recent: res.recentCount ?? 0, older: res.olderCount ?? 0 });
+      })
       .catch((err: any) => message.error(err.response?.data?.message || "Failed to load orders"))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(range); }, [range]);
 
   const openDetails = async (id: string) => {
     setDetailLoading(true);
@@ -341,17 +354,60 @@ const MyOrders: React.FC = () => {
       <div className="orders-head d-flex justify-content-between align-items-center mb-4">
         <div>
           <Title level={3} className="section-title m-0">My Orders</Title>
-          <Text type="secondary" className="small">Showing orders from the last 6 months</Text>
+          <Text type="secondary" className="small">
+            {range === "recent" ? "Orders from the last 6 months" : "Orders placed more than 6 months ago"}
+          </Text>
         </div>
         {!loading && totalOrders > 0 && (
           <Text type="secondary" className="small">{totalOrders} order{totalOrders === 1 ? "" : "s"}</Text>
         )}
       </div>
 
+      {(counts.older > 0 || range === "older") && (
+        <Segmented
+          className="orders-range-toggle mb-4"
+          value={range}
+          onChange={(v) => setRange(v as "recent" | "older")}
+          options={[
+            { value: "recent", label: `Last 6 months${counts.recent ? ` (${counts.recent})` : ""}` },
+            { value: "older", label: `Older orders${counts.older ? ` (${counts.older})` : ""}` },
+          ]}
+        />
+      )}
+
       {loading ? (
         <Skeleton active paragraph={{ rows: 6 }} />
       ) : orders.length === 0 ? (
-        <Empty description="No orders found in the last 6 months" />
+        <div className="orders-empty-state">
+          <div className="oes-icon"><ShoppingOutlined /></div>
+          <h3 className="oes-title">
+            {range === "older"
+              ? "No older orders"
+              : counts.older > 0 ? "No orders in the last 6 months" : "You haven't placed an order yet"}
+          </h3>
+          <p className="oes-text">
+            {range === "older"
+              ? "Everything you've ordered is in the last 6 months."
+              : counts.older > 0
+                ? `You have ${counts.older} older order${counts.older === 1 ? "" : "s"} from before then. Take a look, or find something new.`
+                : "When you place an order, you can track it, download invoices and request returns right here."}
+          </p>
+          <div className="oes-actions">
+            {range === "recent" && counts.older > 0 && (
+              <Button size="large" className="oes-secondary" icon={<HistoryOutlined />} onClick={() => setRange("older")}>
+                View older orders
+              </Button>
+            )}
+            {range === "older" && (
+              <Button size="large" className="oes-secondary" onClick={() => setRange("recent")}>
+                Back to recent orders
+              </Button>
+            )}
+            <Button type="primary" size="large" className="oes-primary" onClick={() => navigate("/products")}>
+              Start shopping <ArrowRightOutlined />
+            </Button>
+          </div>
+        </div>
       ) : (
         orders.map((order) => (
           <Card key={order._id} className="order-item-card mb-4" variant="outlined">

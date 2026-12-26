@@ -146,3 +146,10 @@ $auth-cream: #fef6eb;
     h2 { font-size: 26px; }
   }
 }
+
+// Create Account: breathing room between the button and the footer's top line
+.register-page {
+  margin-bottom: 64px;
+
+  @media (max-width: 575px) { margin-bottom: 40px; }
+}

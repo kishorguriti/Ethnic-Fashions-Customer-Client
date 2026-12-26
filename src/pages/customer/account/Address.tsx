@@ -3,7 +3,7 @@ import {
   Card, Button, Typography, Tag, List, Space,
   Modal, Form, Input, message, Row, Col, Spin, Checkbox,
 } from "antd";
-import { PlusOutlined, EditOutlined, DeleteOutlined, EnvironmentOutlined } from "@ant-design/icons";
+import { PhoneOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EnvironmentOutlined, ThunderboltOutlined, HomeOutlined, StarOutlined } from "@ant-design/icons";
 import {
   getAddresses, addAddressApi, updateAddressApi,
   deleteAddressApi, setDefaultAddressApi,
@@ -107,10 +107,20 @@ const AddressBook: React.FC = () => {
       </div>
 
       {!addresses.length ? (
-        <div className="text-center py-5 text-muted">
-          <EnvironmentOutlined style={{ fontSize: 40, opacity: 0.3 }} />
-          <p className="mt-3">No saved addresses yet</p>
-          <Button type="primary" onClick={openAdd}>Add your first address</Button>
+        <div className="account-empty-state">
+          <div className="aes-icon"><EnvironmentOutlined /></div>
+          <h3 className="aes-title">No saved addresses yet</h3>
+          <p className="aes-text">
+            Save your home, office or a loved one's address once and check out in seconds next time.
+          </p>
+          <ul className="aes-perks">
+            <li><ThunderboltOutlined /> Faster checkout</li>
+            <li><HomeOutlined /> Home, work &amp; more</li>
+            <li><StarOutlined /> Set a default</li>
+          </ul>
+          <Button type="primary" size="large" icon={<PlusOutlined />} className="aes-primary" onClick={openAdd}>
+            Add your first address
+          </Button>
         </div>
       ) : (
         <List
@@ -135,7 +145,7 @@ const AddressBook: React.FC = () => {
                       {addr.city}, {addr.state} — {addr.pincode}
                     </Text>
                     <Text type="secondary" className="d-block">{addr.country}</Text>
-                    <Text type="secondary" className="d-block mb-2">📞 {addr.phone}</Text>
+                    <Text type="secondary" className="d-block mb-2"><PhoneOutlined className="me-1" style={{ color: "#111827" }} />{addr.phone}</Text>
 
                     <div className="d-flex gap-2 align-items-center flex-wrap">
                       {addr.isDefault && <Tag color="purple">Default Address</Tag>}

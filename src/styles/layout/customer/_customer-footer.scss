@@ -66,6 +66,8 @@
         display: flex;
         gap: 20px;
 
+        a { display: inline-flex; color: inherit; }
+
         .anticon {
             font-size: 18px;
             color: #666;

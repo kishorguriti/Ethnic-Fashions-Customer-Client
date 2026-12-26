@@ -7,6 +7,7 @@ import { useAppDispatch, useWishlistSelector } from "../../hooks";
 import { fetchWishlist, toggleWishlist } from "./wishlistSlice";
 import { addToCart } from "../cart/cartSlice";
 import { firstImageUrl } from "../../utils/media";
+import EmptyState from "../../components/ui/EmptyState";
 
 const { Text, Title } = Typography;
 
@@ -43,22 +44,24 @@ const Wishlist: React.FC = () => {
 
   return (
     <div className="wishlist-container container py-4">
-      <div className="d-flex align-items-center justify-content-between mb-4">
+      {items.length > 0 && <div className="d-flex align-items-center justify-content-between mb-4">
         <Title level={2} className="m-0">
           My Wishlist
           <Text type="secondary" className="ms-2 fs-6 fw-normal">
             ({total} item{total !== 1 ? "s" : ""})
           </Text>
         </Title>
-      </div>
+      </div>}
 
       {!items.length ? (
-        <div className="empty-state-content text-center d-flex flex-column align-items-center my-4 py-4">
-          <p className="empty-message mb-4">Your wishlist is empty</p>
-          <Button type="primary" size="large" onClick={() => navigate("/products")}>
-            Continue Shopping
-          </Button>
-        </div>
+        <EmptyState
+          variant="wishlist"
+          title="Your wishlist is empty"
+          subtitle="Tap the heart on any product to save it here. We'll keep your favourites ready for whenever you are."
+          primaryLabel="Discover Products"
+          secondaryLabel="See Offers"
+          secondaryTo="/offers"
+        />
       ) : (
         <div className="row g-2 g-sm-3">
           {items.map((item) => {

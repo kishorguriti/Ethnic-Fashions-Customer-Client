@@ -132,7 +132,12 @@ export const verifyPayment = async (payload: {
   return withTotalAmount(res.data.data.order);
 };
 
-export const getMyOrders = async (params?: { page?: number; limit?: number; status?: string }): Promise<{ orders: Order[]; total: number; page: number; pages: number }> => {
+export type OrderRange = "recent" | "older" | "all";
+export const getMyOrders = async (params?: { page?: number; limit?: number; status?: string; range?: OrderRange }): Promise<{
+  orders: Order[]; total: number; page: number; pages: number;
+  /** Orders inside / before the recent window (last `historyMonths` months) */
+  recentCount?: number; olderCount?: number; historyMonths?: number;
+}> => {
   const res = await axiosInstance.get("/orders", { params });
   return res.data.data;
 };

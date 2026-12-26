@@ -5,7 +5,7 @@ import {
 } from "antd";
 import {
   CopyOutlined, CheckOutlined, GiftOutlined,
-  CalendarOutlined, ShoppingOutlined, TagOutlined, CloseOutlined,
+  CalendarOutlined, ShoppingOutlined, TagOutlined, CloseOutlined, CrownOutlined,
 } from "@ant-design/icons";
 import { getAvailableCoupons } from "../../services/couponApi";
 import type { Coupon, AppliedCoupon } from "../../types/coupon";
@@ -58,7 +58,8 @@ const AvailableCoupons = ({ open, onClose, cartSubtotal, appliedCoupon, onApply 
       ? `${c.value}% OFF${c.maxDiscountCap ? ` (max ₹${c.maxDiscountCap.toLocaleString()})` : ""}`
       : `₹${c.value.toLocaleString()} OFF`;
 
-  const isEligible = (c: Coupon) => cartSubtotal >= c.minOrderValue;
+  const blockedReason = (c: Coupon) => c.unavailableReason;
+  const isEligible = (c: Coupon) => !blockedReason(c) && cartSubtotal >= c.minOrderValue;
 
   const isApplied = (c: Coupon) =>
     appliedCoupon?.code === c.code;
@@ -173,6 +174,8 @@ const AvailableCoupons = ({ open, onClose, cartSubtotal, appliedCoupon, onApply 
                   style={{
                     background: applied
                       ? "linear-gradient(90deg,#52c41a,#73d13d)"
+                      : blockedReason(coupon)
+                      ? "linear-gradient(90deg,#9ca3af,#cbd5e1)"
                       : "linear-gradient(90deg,#8e2de2,#f209a2)",
                     padding: "10px 16px",
                     display: "flex",
@@ -200,7 +203,7 @@ const AvailableCoupons = ({ open, onClose, cartSubtotal, appliedCoupon, onApply 
 
                 {/* Coupon body */}
                 <div style={{ padding: "12px 16px" }}>
-                  <Title level={5} style={{ margin: 0, color: "#8e2de2" }}>
+                  <Title level={5} style={{ margin: 0, color: blockedReason(coupon) ? "#9ca3af" : "#8e2de2" }}>
                     {discountLabel(coupon)}
                   </Title>
                   <Text type="secondary" style={{ fontSize: 13 }}>
@@ -208,6 +211,16 @@ const AvailableCoupons = ({ open, onClose, cartSubtotal, appliedCoupon, onApply 
                   </Text>
 
                   <div className="d-flex flex-wrap gap-2 mt-2">
+                    {(coupon.audience === "new" || (!coupon.audience && coupon.firstOrderOnly)) && (
+                      <Tag icon={<GiftOutlined />} color="magenta" style={{ fontSize: 11 }}>
+                        New customers
+                      </Tag>
+                    )}
+                    {coupon.audience === "loyal" && (
+                      <Tag icon={<CrownOutlined />} color="purple" style={{ fontSize: 11 }}>
+                        Regulars · {coupon.loyalMinOrders ?? 4}+ orders in {coupon.loyalWindowDays ?? 30} days
+                      </Tag>
+                    )}
                     {coupon.minOrderValue > 0 && (
                       <Tag icon={<ShoppingOutlined />} color="blue" style={{ fontSize: 11 }}>
                         Min. order ₹{coupon.minOrderValue.toLocaleString()}
@@ -225,7 +238,19 @@ const AvailableCoupons = ({ open, onClose, cartSubtotal, appliedCoupon, onApply 
                     )}
                   </div>
 
-                  {!eligible && (
+                  {blockedReason(coupon) ? (
+                    <Text type="secondary" style={{ fontSize: 12, display: "block", marginTop: 6 }}>
+                      {coupon.unavailableMessage
+                        ? coupon.unavailableMessage
+                        : blockedReason(coupon) === "Already used"
+                        ? "You've already used this coupon."
+                        : blockedReason(coupon) === "First order only"
+                        ? "This welcome offer is for first orders only."
+                        : blockedReason(coupon) === "Fully redeemed"
+                        ? "This coupon has been fully redeemed."
+                        : `${blockedReason(coupon)}. Limit reached.`}
+                    </Text>
+                  ) : !eligible && (
                     <Text type="secondary" style={{ fontSize: 12, display: "block", marginTop: 6 }}>
                       Add ₹{(coupon.minOrderValue - cartSubtotal).toLocaleString()} more to use this
                     </Text>
@@ -245,7 +270,7 @@ const AvailableCoupons = ({ open, onClose, cartSubtotal, appliedCoupon, onApply 
                     }
                     onClick={() => !applied && handleApply(coupon.code)}
                   >
-                    {applied ? "✓ Applied" : eligible ? "Apply" : "Not eligible"}
+                    {applied ? "✓ Applied" : eligible ? "Apply" : blockedReason(coupon) || "Not eligible"}
                   </Button>
                 </div>
               </div>

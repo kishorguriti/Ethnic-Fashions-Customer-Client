@@ -34,6 +34,8 @@ export interface CartItem {
   lineTotal: number;
   /** Units of this line made free by a Buy X Get Y offer */
   freeQty?: number;
+  /** Free units added automatically on top of `quantity` (they ship too) */
+  bonusQty?: number;
   bogoOffer?: BogoOffer | null;
 }
 

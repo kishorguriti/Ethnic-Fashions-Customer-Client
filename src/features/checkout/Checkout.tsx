@@ -160,6 +160,34 @@ const CheckoutPage: React.FC = () => {
 
   const selectedAddress = addresses.find((a) => a._id === selectedAddrId) ?? null;
 
+  const navButtons = (
+            <div className={`action-row mt-4 d-flex ${step > 0 ? "justify-content-between" : "justify-content-end"}`}>
+              {step > 0 && (
+                <Button className="back-btn" onClick={() => setStep((s) => s - 1)}>
+                  Back
+                </Button>
+              )}
+              {step < 3 ? (
+                <Button
+                  type="primary"
+                  className="checkout-continue-btn"
+                  onClick={handleContinue}
+                >
+                  Continue
+                </Button>
+              ) : (
+                <Button
+                  type="primary"
+                  className="checkout-continue-btn"
+                  loading={placing}
+                  onClick={handlePlaceOrder}
+                >
+                  Place Order
+                </Button>
+              )}
+            </div>
+  );
+
   return (
     <div className="secure-checkout-container">
       <div className="container py-5">
@@ -229,35 +257,12 @@ const CheckoutPage: React.FC = () => {
                 discount={orderDiscount}
                 couponCode={couponCode ?? ""}
                 promoDiscount={promoDiscount}
+                onEdit={(s) => { setStep(s); window.scrollTo({ top: 0, behavior: "smooth" }); }}
               />
             )}
 
-            {/* Nav buttons */}
-            <div className={`action-row mt-4 d-flex ${step > 0 ? "justify-content-between" : "justify-content-end"}`}>
-              {step > 0 && (
-                <Button className="back-btn" onClick={() => setStep((s) => s - 1)}>
-                  Back
-                </Button>
-              )}
-              {step < 3 ? (
-                <Button
-                  type="primary"
-                  className="checkout-continue-btn"
-                  onClick={handleContinue}
-                >
-                  Continue
-                </Button>
-              ) : (
-                <Button
-                  type="primary"
-                  className="checkout-continue-btn"
-                  loading={placing}
-                  onClick={handlePlaceOrder}
-                >
-                  Place Order
-                </Button>
-              )}
-            </div>
+            {/* Desktop: buttons under the step. Mobile: they move below the summary. */}
+            <div className="d-none d-lg-block">{navButtons}</div>
           </Col>
 
           {/* ── Right: order summary sidebar ── */}
@@ -292,6 +297,9 @@ const CheckoutPage: React.FC = () => {
                         Color: {colorName(item.variant.color)}
                       </Text>
                       <Text type="secondary" className="small">Qty: {item.quantity}</Text>
+                      {item.bonusQty > 0 && (
+                        <Tag color="magenta" className="ms-2" style={{ fontSize: 11 }}>+{item.bonusQty} FREE</Tag>
+                      )}
                     </div>
                     <Text strong style={{ whiteSpace: "nowrap", fontSize: 13 }}>
                       ₹{item.lineTotal.toLocaleString()}
@@ -352,6 +360,8 @@ const CheckoutPage: React.FC = () => {
               </div>
             </Card>
           </Col>
+
+          <Col xs={24} className="d-lg-none">{navButtons}</Col>
         </Row>
       </div>
     </div>

@@ -418,3 +418,94 @@ $primary-blue: #3b82f6;
         color: #64748b;
     }
 }
+///////////// Mobile checkout fixes ///////////
+.secure-checkout-container {
+    .action-row {
+        gap: 12px;
+
+        .checkout-continue-btn { flex: 1 1 auto; max-width: 320px; }
+        .back-btn { flex: 0 0 auto; }
+    }
+
+    .delivery-option-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+
+        .icon-box { flex-shrink: 0; margin: 0 !important; }
+
+        .delivery-option-info {
+            flex: 1 1 auto;
+            min-width: 0;            // let the title wrap by word, not by letter
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+
+            .method-title { line-height: 1.3; word-break: normal; }
+        }
+
+        .delivery-option-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 8px;
+
+            .status-tag { margin: 0; }
+        }
+
+        .price-text {
+            flex-shrink: 0;
+            white-space: nowrap;
+            font-size: 15px;
+
+            &.is-free { color: #16a34a; }
+        }
+    }
+
+    .review-card {
+        .review-edit-btn { padding: 0; font-weight: 600; }
+
+        .review-kv {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+
+            & + .review-kv { border-top: 1px solid #f1f5f9; }
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .secure-checkout-container {
+        .action-row {
+            margin-bottom: 24px;
+
+            .back-btn { padding: 0 20px; }
+            .checkout-continue-btn { max-width: none; }
+        }
+
+        .order-summary-card { margin-top: 8px; }
+
+        .delivery-selection-card .delivery-option {
+            padding: 16px !important;
+            border-radius: 16px;
+        }
+
+        .delivery-option-row {
+            gap: 10px;
+
+            .icon-box {
+                width: 36px !important;
+                height: 36px !important;
+                font-size: 16px;
+            }
+        }
+    }
+}
+
+@media (max-width: 380px) {
+    .secure-checkout-container .delivery-option-row .icon-box { display: none !important; }
+}

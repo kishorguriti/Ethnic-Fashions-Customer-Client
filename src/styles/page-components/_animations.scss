@@ -320,10 +320,8 @@
   animation: fadeSlideDown 0.2s ease both !important;
 }
 
-.ant-form-item-has-error .ant-input,
-.ant-form-item-has-error .ant-input-affix-wrapper {
-  animation: scaleIn 0.15s ease both !important;
-}
+// No animation on the input itself: validation re-applies the error state on
+// every key press, which replayed this animation and made fields blink.
 
 // ── Order summary card entrance ───────────────────────────────────────────────
 .order-summary-card,

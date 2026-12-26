@@ -1,5 +1,6 @@
 import { colorName } from "../../utils/colorName";
 import OfferIcon from "../../components/ui/OfferIcon";
+import EmptyState from "../../components/ui/EmptyState";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -95,16 +96,15 @@ const CartPage: React.FC = () => {
 
   if (!items.length) {
     return (
-      <div className="wishlist-container container d-flex flex-column align-items-center justify-content-center">
-        <div className="text-start w-100 py-4">
-          <Title level={2}>Shopping Cart</Title>
-        </div>
-        <div className="empty-state-content text-center d-flex flex-column align-items-center my-4 py-4">
-          <p className="empty-message mb-4">Your Cart is empty</p>
-          <Button type="primary" size="large" onClick={() => navigate("/products")}>
-            Continue Shopping
-          </Button>
-        </div>
+      <div className="container py-4">
+        <EmptyState
+          variant="cart"
+          title="Your bag is feeling light"
+          subtitle="Looks like you haven't added anything yet. Explore our latest ethnic collections and find something you love."
+          primaryLabel="Start Shopping"
+          secondaryLabel="View Wishlist"
+          secondaryTo="/wishlist"
+        />
       </div>
     );
   }
@@ -169,7 +169,14 @@ const CartPage: React.FC = () => {
                       </div>
 
                       {!v.inStock && <Tag color="warning" className="mt-1">Out of Stock</Tag>}
-                      {(item.freeQty ?? 0) > 0 && (
+                      {(item.bonusQty ?? 0) > 0 ? (
+                        <div className="bogo-bonus-note mt-2">
+                          <OfferIcon icon={item.bogoOffer?.icon} iconUrl={item.bogoOffer?.iconUrl} />
+                          <span>
+                            <strong>+{item.bonusQty} FREE</strong> added to your order. You pay for {item.quantity}, we send {item.quantity + (item.bonusQty ?? 0)}.
+                          </span>
+                        </div>
+                      ) : (item.freeQty ?? 0) > 0 && (
                         <Text type="success" className="small d-block mt-1">
                           <OfferIcon icon={item.bogoOffer?.icon} iconUrl={item.bogoOffer?.iconUrl} /> {item.freeQty} free with {item.bogoOffer?.title || "offer"}
                         </Text>
@@ -211,9 +218,9 @@ const CartPage: React.FC = () => {
               );
             })}
 
-            <Button danger type="text" disabled={mutating} onClick={() => dispatch(clearCart())}>
+            {/* <Button danger type="text" disabled={mutating} onClick={() => dispatch(clearCart())}>
               Clear Cart
-            </Button>
+            </Button> */}
           </Col>
 
           {/* ── Order Summary ── */}
