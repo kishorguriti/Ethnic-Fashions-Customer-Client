@@ -176,90 +176,95 @@ const CartPage: React.FC = () => {
 
               return (
                 <Card key={pid} className="cart-item-card mb-3" bordered={false}>
-                  <div className="d-flex align-items-start">
+                  <div className="cart-item-top">
                     <img
+                      className="cart-item-img"
                       src={firstImageUrl(v.media)}
                       alt={item.product.name}
-                      style={{ width: 100, height: 120, objectFit: "cover", borderRadius: 8, flexShrink: 0 }}
+                      onClick={() => navigate(`/products/${item.product.slug}`)}
                     />
 
-                    <div className="item-details flex-grow-1 ms-4">
-                      <Text
-                        strong className="d-block fs-5 cursor-pointer"
-                        onClick={() => navigate(`/products/${item.product.slug}`)}
-                      >
-                        {item.product.name}
-                      </Text>
-                      <Text type="secondary" className="d-block mb-2">
-                        {v.size ? `Size: ${v.size} | ` : ""}Color: {colorName(v.color)}
-                      </Text>
-
-                      <div className="d-flex align-items-center gap-2 flex-wrap">
-                        <Title level={4} className="m-0">
-                          ₹{v.effectivePrice.toLocaleString()}
-                        </Title>
-                        {v.mrp > v.effectivePrice && (
-                          <Text delete type="secondary" className="small">
-                            ₹{v.mrp.toLocaleString()}
-                          </Text>
-                        )}
-                        {v.appliedOffer && (
-                          <Tag color="volcano" className="m-0">{v.appliedOffer.title}</Tag>
-                        )}
-                        {item.bogoOffer && (
-                          <Tag color="magenta" className="m-0"><OfferIcon icon={item.bogoOffer.icon} iconUrl={item.bogoOffer.iconUrl} /> {item.bogoOffer.label}</Tag>
-                        )}
-                        {v.offerSaving > 0 && (
-                          <Text type="success" className="small">
-                            Save ₹{v.offerSaving.toLocaleString()}
-                          </Text>
-                        )}
-                      </div>
-
-                      {!v.inStock && <Tag color="warning" className="mt-1">Out of Stock</Tag>}
-                      {(item.bonusQty ?? 0) > 0 ? (
-                        <div className="bogo-bonus-note mt-2">
-                          <OfferIcon icon={item.bogoOffer?.icon} iconUrl={item.bogoOffer?.iconUrl} />
-                          <span>
-                            <strong>+{item.bonusQty} FREE</strong> added to your order. You pay for {item.quantity}, we send {item.quantity + (item.bonusQty ?? 0)}.
-                          </span>
-                        </div>
-                      ) : (item.freeQty ?? 0) > 0 && (
-                        <Text type="success" className="small d-block mt-1">
-                          <OfferIcon icon={item.bogoOffer?.icon} iconUrl={item.bogoOffer?.iconUrl} /> {item.freeQty} free with {item.bogoOffer?.title || "offer"}
+                    <div className="item-details">
+                      <div className="item-head">
+                        <Text
+                          strong className="item-name"
+                          onClick={() => navigate(`/products/${item.product.slug}`)}
+                        >
+                          {item.product.name}
                         </Text>
-                      )}
-
-                      <div className="mt-3">
-                        <div className="qty-control">
-                          <button
-                            className="qty-btn"
-                            aria-label="Decrease quantity"
-                            disabled={mutating || item.quantity <= 1}
-                            onClick={() => handleUpdateQty(pid, item.quantity - 1)}
-                          >
-                            −
-                          </button>
-                          <span className="qty-display">{item.quantity}</span>
-                          <button
-                            className="qty-btn"
-                            aria-label="Increase quantity"
-                            disabled={mutating || item.quantity >= v.available}
-                            onClick={() => handleUpdateQty(pid, item.quantity + 1)}
-                          >
-                            +
-                          </button>
-                        </div>
+                        <Button
+                          type="text" danger size="small" icon={<DeleteOutlined />}
+                          className="item-remove" disabled={mutating}
+                          aria-label="Remove item"
+                          onClick={() => handleRemove(pid)}
+                        />
                       </div>
-                    </div>
 
-                    <div className="d-flex flex-column align-items-end ms-3">
-                      <Text strong>₹{item.lineTotal.toLocaleString()}</Text>
-                      <Button
-                        type="text" danger icon={<DeleteOutlined />}
-                        className="mt-2" disabled={mutating}
-                        onClick={() => handleRemove(pid)}
-                      />
+                      <div className="item-meta">
+                        {v.size && <span>Size: <b>{v.size}</b></span>}
+                        <span>Color: <b>{colorName(v.color)}</b></span>
+                      </div>
+
+                      <div className="item-price">
+                        <span className="now">₹{v.effectivePrice.toLocaleString()}</span>
+                        {v.mrp > v.effectivePrice && (
+                          <>
+                            <span className="mrp">₹{v.mrp.toLocaleString()}</span>
+                            <span className="off">{Math.round(((v.mrp - v.effectivePrice) / v.mrp) * 100)}% off</span>
+                          </>
+                        )}
+                      </div>
+
+                      {(v.appliedOffer || item.bogoOffer || !v.inStock) && (
+                        <div className="item-tags">
+                          {v.appliedOffer && <Tag color="volcano" className="m-0">{v.appliedOffer.title}</Tag>}
+                          {item.bogoOffer && (
+                            <Tag color="magenta" className="m-0"><OfferIcon icon={item.bogoOffer.icon} iconUrl={item.bogoOffer.iconUrl} /> {item.bogoOffer.label}</Tag>
+                          )}
+                          {!v.inStock && <Tag color="warning" className="m-0">Out of Stock</Tag>}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {(item.bonusQty ?? 0) > 0 ? (
+                    <div className="bogo-bonus-note">
+                      <OfferIcon icon={item.bogoOffer?.icon} iconUrl={item.bogoOffer?.iconUrl} />
+                      <span>
+                        <strong>+{item.bonusQty} FREE</strong> added. Pay for {item.quantity}, get {item.quantity + (item.bonusQty ?? 0)}.
+                      </span>
+                    </div>
+                  ) : (item.freeQty ?? 0) > 0 && (
+                    <div className="bogo-bonus-note">
+                      <OfferIcon icon={item.bogoOffer?.icon} iconUrl={item.bogoOffer?.iconUrl} />
+                      <span><strong>{item.freeQty} free</strong> with {item.bogoOffer?.title || "offer"}</span>
+                    </div>
+                  )}
+
+                  <div className="cart-item-footer">
+                    <div className="qty-control">
+                      <button
+                        className="qty-btn"
+                        aria-label="Decrease quantity"
+                        disabled={mutating || item.quantity <= 1}
+                        onClick={() => handleUpdateQty(pid, item.quantity - 1)}
+                      >
+                        −
+                      </button>
+                      <span className="qty-display">{item.quantity}</span>
+                      <button
+                        className="qty-btn"
+                        aria-label="Increase quantity"
+                        disabled={mutating || item.quantity >= v.available}
+                        onClick={() => handleUpdateQty(pid, item.quantity + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <div className="line-total">
+                      <small>Item total</small>
+                      <strong>₹{item.lineTotal.toLocaleString()}</strong>
+                      {v.offerSaving > 0 && <span className="saved">You save ₹{v.offerSaving.toLocaleString()}</span>}
                     </div>
                   </div>
                 </Card>
@@ -292,19 +297,18 @@ const CartPage: React.FC = () => {
                 </div>
 
                 {appliedCoupon ? (
-                  <div
-                    className="d-flex align-items-center justify-content-between p-2"
-                    style={{ background: "#f6ffed", border: "1px solid #b7eb8f", borderRadius: 6 }}
-                  >
-                    <div>
-                      <CheckCircleOutlined style={{ color: "#52c41a" }} className="me-2" />
-                      <Text strong style={{ color: "#52c41a" }}>{appliedCoupon.code}</Text>
-                      <Text type="secondary" className="small ms-2">
-                        — Save ₹{appliedCoupon.discountAmount.toLocaleString()}
-                      </Text>
+                  <div className="applied-coupon">
+                    <span className="applied-coupon__icon"><CheckCircleOutlined /></span>
+                    <div className="applied-coupon__body">
+                      <span className="applied-coupon__code">{appliedCoupon.code}</span>
+                      <span className="applied-coupon__save">
+                        You save ₹{appliedCoupon.discountAmount.toLocaleString()}
+                      </span>
                     </div>
                     <Button
-                      type="text" size="small" danger
+                      type="text" size="small"
+                      className="applied-coupon__remove"
+                      aria-label="Remove coupon"
                       icon={<CloseCircleOutlined />}
                       onClick={handleRemoveCoupon}
                     />

@@ -151,26 +151,10 @@ $text-muted: #666666;
                 padding: 14px !important;
             }
 
-            // Tighter image on mobile
-            img[style*="width: 100"] {
-                width: 80px !important;
-                height: 96px !important;
-            }
-
-            .item-details {
-                margin-left: 12px !important;
-
-                .ant-typography.fs-5 {
-                    font-size: 14px !important;
-                }
-            }
-
-            // Hide only the line-total price on mobile; keep the delete button visible
-            .d-flex.flex-column.align-items-end.ms-3 {
-                > .ant-typography {
-                    display: none !important;
-                }
-            }
+            .cart-item-img { width: 84px; height: 104px; }
+            .item-details { margin-left: 12px; }
+            .item-name { font-size: 14px; }
+            .item-price .now { font-size: 17px; }
         }
 
         .summary-card {
@@ -191,6 +175,59 @@ $text-muted: #666666;
         padding: 12px !important;
     }
 }
+.cart-item-card {
+    .cart-item-top { display: flex; align-items: flex-start; }
+
+    .cart-item-img {
+        width: 100px; height: 124px; object-fit: cover;
+        border-radius: 10px; flex-shrink: 0; cursor: pointer;
+    }
+
+    .item-details { flex: 1; min-width: 0; margin-left: 16px; }
+
+    .item-head {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    }
+
+    .item-name {
+        font-size: 16px; line-height: 1.3; cursor: pointer;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .item-remove { margin: -4px -6px 0 0; flex-shrink: 0; }
+
+    .item-meta {
+        display: flex; flex-wrap: wrap; gap: 2px 12px;
+        margin-top: 4px; font-size: 12.5px; color: #8c8c8c;
+        b { color: #434343; font-weight: 500; text-transform: capitalize; }
+    }
+
+    .item-price {
+        display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;
+        margin-top: 8px;
+        .now { font-size: 19px; font-weight: 700; color: #1f1f1f; }
+        .mrp { font-size: 13px; color: #a3a3a3; text-decoration: line-through; }
+        .off { font-size: 12.5px; font-weight: 600; color: #16a34a; }
+    }
+
+    .item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .bogo-bonus-note { margin-top: 12px; }
+
+    .cart-item-footer {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        margin-top: 12px; padding-top: 12px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .line-total {
+        display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25;
+        small { font-size: 11.5px; color: #8c8c8c; }
+        strong { font-size: 16px; color: #1f1f1f; }
+        .saved { font-size: 11.5px; color: #16a34a; font-weight: 500; }
+    }
+}
+
 .bogo-bonus-note {
     display: flex;
     align-items: flex-start;
@@ -202,4 +239,61 @@ $text-muted: #666666;
     background: linear-gradient(90deg, #fdf2f8 0%, #f5f3ff 100%);
     border: 1px dashed #f9a8d4;
     border-radius: 10px;
+}
+
+// Applied coupon "ticket" in brand colours (blue → purple → pink)
+.applied-coupon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 14px;
+    border: 1.5px dashed #c084fc;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #eef2ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 15px;
+        background: linear-gradient(135deg, #155DFC 0%, #9810FA 50%, #F6339A 100%);
+    }
+
+    &__body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+
+    &__code {
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.06em;
+        background: linear-gradient(90deg, #155DFC, #9810FA, #F6339A);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__save {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #6b21a8;
+    }
+
+    &__remove.ant-btn {
+        color: #a78bfa;
+        &:hover { color: #db2777 !important; background: #fdf2f8 !important; }
+    }
 }
